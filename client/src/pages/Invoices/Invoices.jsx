@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInvoices } from "../../hooks/useInvoices";
+import { DEFAULT_PAGE } from "../../config/constants";
 
 const LoadingSkeleton = () => (
   <div className="page-container">
@@ -23,7 +24,7 @@ const LoadingSkeleton = () => (
 );
 
 const Invoices = () => {
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const [search, setSearch] = useState("");
     const navigate = useNavigate();
     const { data, isLoading } = useInvoices(currentPage, search);

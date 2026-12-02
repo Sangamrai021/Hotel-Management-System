@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 
 export const createUser = asyncHandler(async (req, res) => {
   const { name, email, password, role, hotel, phone } = req.body;
@@ -38,7 +39,7 @@ export const createUser = asyncHandler(async (req, res) => {
 });
 
 export const getAllUsers = asyncHandler(async (req, res) => {
-  const { search, role, hotel, page = 1, limit = 10 } = req.query;
+  const { search, role, hotel, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
   const filter = {};
 
   if (search) {

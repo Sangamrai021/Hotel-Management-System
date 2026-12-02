@@ -6,6 +6,7 @@ import Booking from "../models/Booking.js";
 import Invoice from "../models/Invoice.js";
 import Payment from "../models/Payment.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 
 export const createHotel = asyncHandler(async (req, res) => {
   const { name, address, city, phone, email } = req.body;
@@ -19,7 +20,7 @@ export const createHotel = asyncHandler(async (req, res) => {
 });
 
 export const getAllHotels = asyncHandler(async (req, res) => {
-  const { search, page = 1, limit = 10 } = req.query;
+  const { search, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
   const filter = {};
 
   if (search) {

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUsers, usersKeys } from "../../hooks/useUsers";
 import API from "../../api/axios";
+import { DEFAULT_PAGE } from "../../config/constants";
 
 const getRoleBadgeStyle = (role) => {
     const colors = {
@@ -36,7 +37,7 @@ const LoadingSkeleton = () => (
 const Users = () => {
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const [deleteModal, setDeleteModal] = useState({ show: false, user: null });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -55,7 +56,7 @@ const Users = () => {
         }
     };
 
-    const handleToggleStatus = async (id, currentStatus) => {
+    const handleToggleStatus = async (id) => {
         try {
             await API.patch(`/users/${id}/toggle-status`);
             queryClient.invalidateQueries({ queryKey: usersKeys.all });

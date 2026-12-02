@@ -4,10 +4,11 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { usePaymentSummary } from "../../hooks/usePayments";
 import API from "../../api/axios";
+import { DEFAULT_PAGE, PAGE_SIZE } from "../../config/constants";
 
 const Payments = () => {
     const [activeTab, setActiveTab] = useState("pending");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const [paymentModal, setPaymentModal] = useState({ show: false, invoice: null });
     const [paymentForm, setPaymentForm] = useState({ method: "Cash", transactionId: "" });
     const [paymentLoading, setPaymentLoading] = useState(false);
@@ -20,7 +21,7 @@ const Payments = () => {
     const { data: invoicesData, isLoading: invoicesLoading } = useQuery({
         queryKey: ["invoices", "payments", { paymentStatus, page: currentPage }],
         queryFn: () => API.get("/invoices", {
-            params: { paymentStatus, page: currentPage, limit: 10 },
+            params: { paymentStatus, page: currentPage, limit: PAGE_SIZE },
         }).then(r => r.data),
         placeholderData: keepPreviousData,
     });

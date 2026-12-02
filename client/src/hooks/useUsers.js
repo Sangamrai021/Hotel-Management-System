@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import API from "../api/axios";
+import { PAGE_SIZE } from "../config/constants";
 
 export const usersKeys = {
     all: ["users"],
@@ -8,7 +9,7 @@ export const usersKeys = {
 };
 
 export const fetchUsers = async (page, search, role) => {
-    const res = await API.get("/users", { params: { search, role, page, limit: 10 } });
+    const res = await API.get("/users", { params: { search, role, page, limit: PAGE_SIZE } });
     return res.data;
 };
 

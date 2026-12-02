@@ -1,6 +1,7 @@
 import Guest from "../models/Guest.js";
 import Booking from "../models/Booking.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 
 export const createGuest = asyncHandler(async (req, res) => {
   const { name, email, phone, address, idProof, idNumber } = req.body;
@@ -42,7 +43,7 @@ export const createGuest = asyncHandler(async (req, res) => {
 });
 
 export const getAllGuests = asyncHandler(async (req, res) => {
-  const { search, page = 1, limit = 10 } = req.query;
+  const { search, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
   const hotelId = req.user.role === "SuperAdmin"
     ? req.query.hotelId

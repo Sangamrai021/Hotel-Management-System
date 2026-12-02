@@ -1,6 +1,7 @@
 import Invoice from "../models/Invoice.js";
 import Booking from "../models/Booking.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 
 export const generateInvoice = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.bookingId)
@@ -56,7 +57,7 @@ export const getInvoiceByBooking = asyncHandler(async (req, res) => {
 });
 
 export const getAllInvoices = asyncHandler(async (req, res) => {
-  const { paymentStatus, page = 1, limit = 10 } = req.query;
+  const { paymentStatus, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
   const hotelId = req.user.role === "SuperAdmin"
     ? req.query.hotelId

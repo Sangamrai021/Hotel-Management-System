@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import API from "../api/axios";
+import { PAGE_SIZE } from "../config/constants";
 
 export const invoicesKeys = {
     all: ["invoices"],
@@ -8,7 +9,7 @@ export const invoicesKeys = {
 };
 
 export const fetchInvoices = async (page, search) => {
-    const res = await API.get("/invoices", { params: { search, page, limit: 10 } });
+    const res = await API.get("/invoices", { params: { search, page, limit: PAGE_SIZE } });
     return res.data;
 };
 

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGuests, guestsKeys } from "../../hooks/useGuests";
 import API from "../../api/axios";
+import { DEFAULT_PAGE } from "../../config/constants";
 
 const LoadingSkeleton = () => (
   <div className="page-container">
@@ -27,7 +28,7 @@ const LoadingSkeleton = () => (
 
 const Guests = () => {
     const [search, setSearch] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading } = useGuests(currentPage, search);

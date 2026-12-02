@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBookings, bookingsKeys } from "../../hooks/useBookings";
 import API from "../../api/axios";
+import { DEFAULT_PAGE } from "../../config/constants";
 
 const getStatusColor = (status) => {
     switch (status) {
@@ -40,7 +41,7 @@ const LoadingSkeleton = () => (
 
 const Bookings = () => {
     const [status, setStatus] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading } = useBookings(currentPage, status);

@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useHotels, hotelsKeys } from "../../hooks/useHotels";
 import API from "../../api/axios";
+import { DEFAULT_PAGE } from "../../config/constants";
 
 const Hotels = () => {
     const [search, setSearch] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const [deleteModal, setDeleteModal] = useState({ show: false, hotel: null });
     const [deleteError, setDeleteError] = useState("");
     const navigate = useNavigate();
