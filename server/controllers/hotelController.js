@@ -1,6 +1,10 @@
 import Hotel from "../models/Hotel.js";
 import User from "../models/User.js";
 import Room from "../models/Room.js";
+import Guest from "../models/Guest.js";
+import Booking from "../models/Booking.js";
+import Invoice from "../models/Invoice.js";
+import Payment from "../models/Payment.js";
 
 export const createHotel = async (req, res) => {
   try {
@@ -92,12 +96,33 @@ export const deleteHotel = async (req, res) => {
     const hotel = await Hotel.findById(req.params.id);
     if (!hotel) return res.status(404).json({ message: "Hotel not found" });
 
-    // Check if hotel has active staff
-    const staffCount = await User.countDocuments({ hotel: hotel._id });
-    if (staffCount > 0)
+    // Block deletion while any dependent records still reference this hotel
+    const [userCount, roomCount, guestCount, bookingCount, invoiceCount, paymentCount] =
+      await Promise.all([
+        User.countDocuments({ hotel: hotel._id }),
+        Room.countDocuments({ hotel: hotel._id }),
+        Guest.countDocuments({ hotel: hotel._id }),
+        Booking.countDocuments({ hotel: hotel._id }),
+        Invoice.countDocuments({ hotel: hotel._id }),
+        Payment.countDocuments({ hotel: hotel._id }),
+      ]);
+
+    const references = [
+      [userCount, "user", "users"],
+      [roomCount, "room", "rooms"],
+      [guestCount, "guest", "guests"],
+      [bookingCount, "booking", "bookings"],
+      [invoiceCount, "invoice", "invoices"],
+      [paymentCount, "payment", "payments"],
+    ]
+      .filter(([count]) => count > 0)
+      .map(([count, singular, plural]) => `${count} ${count === 1 ? singular : plural}`);
+
+    if (references.length > 0) {
       return res.status(400).json({
-        message: `Cannot delete hotel with ${staffCount} active staff. Remove staff first.`,
+        message: `Cannot delete hotel: it still has ${references.join(", ")}. Remove them first.`,
       });
+    }
 
     await hotel.deleteOne();
     res.json({ message: "Hotel deleted successfully" });

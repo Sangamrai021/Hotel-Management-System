@@ -8,6 +8,7 @@ const Hotels = () => {
     const [search, setSearch] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [deleteModal, setDeleteModal] = useState({ show: false, hotel: null });
+    const [deleteError, setDeleteError] = useState("");
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading } = useHotels(currentPage, search);
@@ -16,12 +17,13 @@ const Hotels = () => {
     const totalPages = data?.totalPages || 1;
 
     const handleDelete = async () => {
+        setDeleteError("");
         try {
             await API.delete(`/hotels/${deleteModal.hotel._id}`);
             setDeleteModal({ show: false, hotel: null });
             queryClient.invalidateQueries({ queryKey: hotelsKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to delete hotel");
+            setDeleteError(err.response?.data?.message || "Failed to delete hotel");
         }
     };
 
@@ -117,7 +119,7 @@ const Hotels = () => {
                                             <button onClick={() => navigate(`/hotels/edit/${hotel._id}`)} className="btn-icon" title="Edit">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                             </button>
-                                            <button onClick={() => setDeleteModal({ show: true, hotel })} className="btn-icon btn-icon-danger" title="Delete" style={{ marginLeft: "6px" }}>
+                                            <button onClick={() => { setDeleteError(""); setDeleteModal({ show: true, hotel }); }} className="btn-icon btn-icon-danger" title="Delete" style={{ marginLeft: "6px" }}>
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                                             </button>
                                         </td>
@@ -147,11 +149,12 @@ const Hotels = () => {
                             <strong>{deleteModal.hotel?.name}</strong>?
                         </p>
                         <p style={styles.modalWarning}>
-                            This action cannot be undone. Remove all staff from this hotel first.
+                            This action cannot be undone. Remove all users, rooms, guests, bookings, invoices and payments first.
                         </p>
+                        {deleteError && <div style={styles.modalError}>{deleteError}</div>}
                         <div style={styles.modalButtons}>
                             <button
-                                onClick={() => setDeleteModal({ show: false, hotel: null })}
+                                onClick={() => { setDeleteError(""); setDeleteModal({ show: false, hotel: null }); }}
                                 className="btn btn-cancel"
                                 style={styles.cancelBtn}
                             >
@@ -194,7 +197,8 @@ const styles = {
     modal: { backgroundColor: "white", padding: "32px", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.15)", width: "100%", maxWidth: "420px", textAlign: "center" },
     modalTitle: { fontSize: "20px", color: "#1a1a2e", marginBottom: "12px" },
     modalText: { fontSize: "15px", color: "#333", marginBottom: "8px" },
-    modalWarning: { fontSize: "13px", color: "#e63946", marginBottom: "24px" },
+    modalWarning: { fontSize: "13px", color: "#e63946", marginBottom: "12px" },
+    modalError: { backgroundColor: "#ffe0e0", color: "#c0392b", padding: "10px 12px", borderRadius: "6px", fontSize: "13px", marginBottom: "20px", textAlign: "left" },
     modalButtons: { display: "flex", gap: "12px" },
     cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
     confirmBtn: { flex: 1, padding: "10px", backgroundColor: "#e63946", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
