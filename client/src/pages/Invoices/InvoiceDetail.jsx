@@ -20,7 +20,6 @@ const InvoiceDetail = () => {
     const [paymentModal, setPaymentModal] = useState(false);
     const [paymentForm, setPaymentForm] = useState({ method: "Cash", transactionId: "" });
     const [paymentLoading, setPaymentLoading] = useState(false);
-    const [paymentSuccess, setPaymentSuccess] = useState(false);
     const { bookingId } = useParams();
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -33,7 +32,7 @@ const InvoiceDetail = () => {
     const handleGenerate = async () => {
         setGenerating(true);
         try {
-            const res = await API.post(`/invoices/booking/${bookingId}`);
+            await API.post(`/invoices/booking/${bookingId}`);
             refetch();
         } catch (err) {
             setError(err.response?.data?.message || "Failed to generate invoice");
@@ -53,7 +52,6 @@ const InvoiceDetail = () => {
                 method: paymentForm.method,
                 transactionId: paymentForm.transactionId || null,
             });
-            setPaymentSuccess(true);
             setPaymentModal(false);
             queryClient.invalidateQueries({ queryKey: invoicesKeys.byBooking(bookingId) });
         } catch (err) {
@@ -152,7 +150,8 @@ const InvoiceDetail = () => {
                                 <div>
                                     <div style={styles.invoiceLabel}>INVOICE</div>
                                     <div style={styles.invoiceNumber}>
-                                        INV-{invoice._id.slice(-8).toUpperCase()}
+                                        {invoice.invoiceNumber ||
+                                            `INV-${invoice._id.slice(-8).toUpperCase()}`}
                                     </div>
                                 </div>
                                 <div style={{ textAlign: "right" }}>
@@ -290,7 +289,6 @@ const InvoiceDetail = () => {
                                 onClick={() => {
                                     setPaymentModal(true);
                                     setPaymentForm({ method: "Cash", transactionId: "" });
-                                    setPaymentSuccess(false);
                                 }}
                                 style={styles.collectBtn}
                             >

@@ -2,6 +2,7 @@ import Invoice from "../models/Invoice.js";
 import Booking from "../models/Booking.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
+import { nextInvoiceNumber } from "../utils/invoiceNumber.js";
 
 export const generateInvoice = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.bookingId)
@@ -24,8 +25,12 @@ export const generateInvoice = asyncHandler(async (req, res) => {
   if (booking.status === "Cancelled")
     return res.status(400).json({ message: "Cannot generate invoice for a cancelled booking" });
 
+  const invoiceDate = new Date();
+  const invoiceNumber = await nextInvoiceNumber(booking.hotel, invoiceDate);
+
   const invoice = await Invoice.create({
     hotel: booking.hotel,
+    invoiceNumber,
     booking: booking._id,
     guest: booking.guest._id,
     room: booking.room._id,
@@ -37,7 +42,7 @@ export const generateInvoice = asyncHandler(async (req, res) => {
     days: booking.days,
     pricePerNight: booking.pricePerNight,
     totalAmount: booking.totalAmount,
-    invoiceDate: new Date(),
+    invoiceDate,
     paymentStatus: "Pending",
   });
 

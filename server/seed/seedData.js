@@ -7,8 +7,10 @@ import Room from "../models/Room.js";
 import Guest from "../models/Guest.js";
 import Booking from "../models/Booking.js";
 import Invoice from "../models/Invoice.js";
+import InvoiceCounter from "../models/InvoiceCounter.js";
 import Payment from "../models/Payment.js";
 import User from "../models/User.js";
+import { nextInvoiceNumber } from "../utils/invoiceNumber.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -40,6 +42,7 @@ try {
 
   await Payment.deleteMany({});
   await Invoice.deleteMany({});
+  await InvoiceCounter.deleteMany({});
   await Booking.deleteMany({});
   await Guest.deleteMany({});
   await Room.deleteMany({});
@@ -156,11 +159,14 @@ try {
         ? `TXN-${String(transactionCounter).padStart(4, "0")}`
         : null;
 
+    const invoiceNumber = await nextInvoiceNumber(hotel._id);
+
     const invoice = await Invoice.create({
       booking: booking._id,
       guest: guest._id,
       room: room._id,
       hotel: hotel._id,
+      invoiceNumber,
       paymentStatus: isPaid ? "Paid" : "Pending",
       paymentMethod: method,
       transactionId,

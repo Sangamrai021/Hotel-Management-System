@@ -10,7 +10,8 @@ const LoadingSkeleton = () => (
     <div className="page-skel-table" style={{ marginTop: "20px" }}>
       {[1, 2, 3, 4].map((i) => (
         <div key={i} className="page-skel-row">
-          <div className="page-skel-cell" style={{ width: "16%" }} />
+          <div className="page-skel-cell" style={{ width: "14%" }} />
+          <div className="page-skel-cell" style={{ width: "12%" }} />
           <div className="page-skel-cell" style={{ width: "12%" }} />
           <div className="page-skel-cell" style={{ width: "12%" }} />
           <div className="page-skel-cell" style={{ width: "12%" }} />
@@ -78,6 +79,7 @@ const Invoices = () => {
                         <table className="page-table table-hover">
                             <thead>
                                 <tr>
+                                    <th>Invoice #</th>
                                     <th>Guest</th>
                                     <th>Room</th>
                                     <th>Check In</th>
@@ -91,6 +93,7 @@ const Invoices = () => {
                             <tbody>
                                 {invoices.map((invoice) => (
                                     <tr key={invoice._id}>
+                                        <td>{invoice.invoiceNumber || "—"}</td>
                                         <td>{invoice.guestName}</td>
                                         <td>{invoice.roomNumber}</td>
                                         <td>{new Date(invoice.checkIn).toLocaleDateString()}</td>

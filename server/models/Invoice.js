@@ -21,6 +21,10 @@ const invoiceSchema = new mongoose.Schema(
       ref: "Hotel",
       required: true,
     },
+    invoiceNumber: {
+      type: String,
+      required: true,
+    },
     paymentStatus: {
       type: String,
       enum: ["Pending", "Paid", "Failed"],
@@ -58,6 +62,8 @@ const invoiceSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+invoiceSchema.index({ hotel: 1, invoiceNumber: 1 }, { unique: true });
 
 const Invoice = mongoose.model("Invoice", invoiceSchema);
 export default Invoice;
