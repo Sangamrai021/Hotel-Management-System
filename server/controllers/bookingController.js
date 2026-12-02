@@ -58,9 +58,6 @@ export const createBooking = async (req, res) => {
       status: "Booked",
     });
 
-    roomDoc.status = "Occupied";
-    await roomDoc.save();
-
     const populated = await Booking.findById(booking._id)
       .populate("guest", "name email phone")
       .populate("room", "roomNumber roomType pricePerNight")
@@ -147,10 +144,15 @@ export const updateBookingStatus = async (req, res) => {
 
     const room = await Room.findById(booking.room);
     if (room) {
-      if (status === "CheckedOut" || status === "Cancelled") {
-        room.status = "Available";
-      } else if (status === "CheckedIn") {
+      if (status === "CheckedIn") {
         room.status = "Occupied";
+      } else if (status === "CheckedOut" || status === "Cancelled") {
+        const hasCheckedIn = await Booking.exists({
+          room: booking.room,
+          status: "CheckedIn",
+          _id: { $ne: booking._id },
+        });
+        room.status = hasCheckedIn ? "Occupied" : "Available";
       }
       await room.save();
     }
@@ -173,12 +175,18 @@ export const deleteBooking = async (req, res) => {
     if (booking.status === "CheckedIn")
       return res.status(400).json({ message: "Cannot delete an active check-in" });
 
-    if (booking.status === "Booked") {
-      const room = await Room.findById(booking.room);
-      if (room) { room.status = "Available"; await room.save(); }
+    await booking.deleteOne();
+
+    const room = await Room.findById(booking.room);
+    if (room) {
+      const hasCheckedIn = await Booking.exists({
+        room: booking.room,
+        status: "CheckedIn",
+      });
+      room.status = hasCheckedIn ? "Occupied" : "Available";
+      await room.save();
     }
 
-    await booking.deleteOne();
     res.json({ message: "Booking deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
