@@ -2,14 +2,19 @@ import Booking from "../models/Booking.js";
 import Room from "../models/Room.js";
 import Guest from "../models/Guest.js";
 
-const isRoomAvailable = async (roomId, checkIn, checkOut, excludeBookingId = null) => {
+const isRoomAvailable = async (roomId, checkIn, checkOut, { session = null, excludeBookingId = null } = {}) => {
   const query = {
     room: roomId,
     status: { $in: ["Booked", "CheckedIn"] },
-    $or: [{ checkIn: { $lt: checkOut }, checkOut: { $gt: checkIn } }],
+    checkIn: { $lt: checkOut },
+    checkOut: { $gt: checkIn },
   };
   if (excludeBookingId) query._id = { $ne: excludeBookingId };
-  const conflict = await Booking.findOne(query);
+
+  const findQuery = Booking.findOne(query);
+  if (session) findQuery.session(session);
+
+  const conflict = await findQuery;
   return !conflict;
 };
 
@@ -44,27 +49,53 @@ export const createBooking = async (req, res) => {
     if (checkOutDate <= checkInDate)
       return res.status(400).json({ message: "Check-out date must be after check-in date" });
 
-    const available = await isRoomAvailable(room, checkInDate, checkOutDate);
-    if (!available)
-      return res.status(400).json({ message: "Room is already booked for the selected dates" });
+    const session = await Booking.startSession();
+    try {
+      const populated = await session.withTransaction(async () => {
+        // Touch the room document so concurrent creates on the same room conflict
+        await Room.updateOne(
+          { _id: room },
+          { $inc: { bookingVersion: 1 } },
+          { session, strict: false }
+        );
 
-    const booking = await Booking.create({
-      hotel: hotelId,
-      guest,
-      room,
-      checkIn: checkInDate,
-      checkOut: checkOutDate,
-      pricePerNight: roomDoc.pricePerNight,
-      status: "Booked",
-    });
+        const available = await isRoomAvailable(room, checkInDate, checkOutDate, { session });
+        if (!available) {
+          const conflictError = new Error("Room is not available for the selected dates");
+          conflictError.statusCode = 409;
+          throw conflictError;
+        }
 
-    const populated = await Booking.findById(booking._id)
-      .populate("guest", "name email phone")
-      .populate("room", "roomNumber roomType pricePerNight")
-      .populate("hotel", "name city");
+        const [booking] = await Booking.create(
+          [
+            {
+              hotel: hotelId,
+              guest,
+              room,
+              checkIn: checkInDate,
+              checkOut: checkOutDate,
+              pricePerNight: roomDoc.pricePerNight,
+              status: "Booked",
+            },
+          ],
+          { session }
+        );
 
-    res.status(201).json(populated);
+        return Booking.findById(booking._id)
+          .populate("guest", "name email phone")
+          .populate("room", "roomNumber roomType pricePerNight")
+          .populate("hotel", "name city")
+          .session(session);
+      });
+
+      res.status(201).json(populated);
+    } finally {
+      await session.endSession();
+    }
   } catch (error) {
+    if (error.statusCode === 409) {
+      return res.status(409).json({ message: error.message });
+    }
     res.status(500).json({ message: error.message });
   }
 };

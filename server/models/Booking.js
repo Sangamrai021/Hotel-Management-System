@@ -48,6 +48,8 @@ const bookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+bookingSchema.index({ room: 1, status: 1, checkIn: 1, checkOut: 1 });
+
 // Auto-calculate days and totalAmount before saving
 bookingSchema.pre("save", function () {
   if (this.checkIn && this.checkOut) {
