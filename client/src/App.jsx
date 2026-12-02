@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import { useHotelContext } from "./context/HotelScopeContext";
 import { ProtectedRoute, RoleRoute } from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 
@@ -40,6 +41,7 @@ import Profile from "./pages/Profile/Profile";
 
 const App = () => {
   const { isAuthenticated } = useAuth();
+  const { selectedHotelId } = useHotelContext();
 
   return (
     <>
@@ -62,7 +64,7 @@ const App = () => {
         } />
         <Route path="/rooms/add" element={
           <RoleRoute allowedRoles={["SuperAdmin", "Manager"]}>
-            <AddRoom />
+            <AddRoom key={selectedHotelId} />
           </RoleRoute>
         } />
         <Route path="/rooms/edit/:id" element={
@@ -79,7 +81,7 @@ const App = () => {
         } />
         <Route path="/guests/add" element={
           <RoleRoute allowedRoles={["SuperAdmin", "Manager", "Receptionist"]}>
-            <AddGuest />
+            <AddGuest key={selectedHotelId} />
           </RoleRoute>
         } />
         <Route path="/guests/edit/:id" element={
@@ -96,7 +98,7 @@ const App = () => {
         } />
         <Route path="/bookings/add" element={
           <RoleRoute allowedRoles={["SuperAdmin", "Manager", "Receptionist"]}>
-            <AddBooking />
+            <AddBooking key={selectedHotelId} />
           </RoleRoute>
         } />
 

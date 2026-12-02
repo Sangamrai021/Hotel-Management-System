@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Room from "../models/Room.js";
 import Guest from "../models/Guest.js";
 import Booking from "../models/Booking.js";
@@ -11,7 +12,10 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     ? req.query.hotelId || null
     : req.user.hotel;
 
-  const filter = hotelId ? { hotel: hotelId } : {};
+  const hotelObjectId = hotelId && mongoose.Types.ObjectId.isValid(hotelId)
+    ? new mongoose.Types.ObjectId(hotelId)
+    : null;
+  const filter = hotelObjectId ? { hotel: hotelObjectId } : {};
 
   const totalRooms = await Room.countDocuments(filter);
   const occupiedRooms = await Room.countDocuments({ ...filter, status: "Occupied" });

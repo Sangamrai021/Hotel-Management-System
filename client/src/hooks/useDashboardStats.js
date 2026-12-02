@@ -3,17 +3,17 @@ import API from "../api/axios";
 
 export const dashboardKeys = {
     all: ["dashboard"],
-    stats: () => ["dashboard", "stats"],
+    stats: (hotelId) => ["dashboard", "stats", { hotelId }],
 };
 
-export const fetchDashboardStats = async () => {
-    const res = await API.get("/dashboard/stats");
+export const fetchDashboardStats = async (hotelId) => {
+    const res = await API.get("/dashboard/stats", { params: { hotelId: hotelId || undefined } });
     return res.data;
 };
 
-export const useDashboardStats = () => {
+export const useDashboardStats = (hotelId) => {
     return useQuery({
-        queryKey: dashboardKeys.stats(),
-        queryFn: fetchDashboardStats,
+        queryKey: dashboardKeys.stats(hotelId),
+        queryFn: () => fetchDashboardStats(hotelId),
     });
 };

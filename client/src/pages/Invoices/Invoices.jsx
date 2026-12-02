@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInvoices } from "../../hooks/useInvoices";
-import { DEFAULT_PAGE } from "../../config/constants";
+import { useScopedPage } from "../../hooks/useScopedPage";
+import { useHotelContext } from "../../context/HotelScopeContext";
 
 const LoadingSkeleton = () => (
   <div className="page-container">
@@ -24,10 +25,11 @@ const LoadingSkeleton = () => (
 );
 
 const Invoices = () => {
-    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const [search, setSearch] = useState("");
+    const { selectedHotelId } = useHotelContext();
+    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
-    const { data, isLoading } = useInvoices(currentPage, search);
+    const { data, isLoading } = useInvoices(currentPage, search, selectedHotelId);
 
     const invoices = data?.invoices || [];
     const totalPages = data?.totalPages || 1;

@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "../../context/AuthContext";
+import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
 import { DROPDOWN_LIMIT, STALE_TIME_5M } from "../../config/constants";
 
 const AddBooking = () => {
+    const { user } = useAuth();
+    const { selectedHotelId } = useHotelContext();
+    const hotelId = user?.role === "SuperAdmin" ? selectedHotelId || undefined : undefined;
     const [form, setForm] = useState({
         guest: "",
         room: "",
@@ -17,13 +22,13 @@ const AddBooking = () => {
     const navigate = useNavigate();
 
     const { data: guestsData } = useQuery({
-        queryKey: ["guests", "dropdown"],
-        queryFn: () => API.get("/guests", { params: { limit: DROPDOWN_LIMIT } }).then(r => r.data),
+        queryKey: ["guests", "dropdown", { hotelId }],
+        queryFn: () => API.get("/guests", { params: { limit: DROPDOWN_LIMIT, hotelId } }).then(r => r.data),
         staleTime: STALE_TIME_5M,
     });
     const { data: roomsData } = useQuery({
-        queryKey: ["rooms", "dropdown"],
-        queryFn: () => API.get("/rooms", { params: { status: "Available", limit: DROPDOWN_LIMIT } }).then(r => r.data),
+        queryKey: ["rooms", "dropdown", { hotelId }],
+        queryFn: () => API.get("/rooms", { params: { status: "Available", limit: DROPDOWN_LIMIT, hotelId } }).then(r => r.data),
         staleTime: STALE_TIME_5M,
     });
 

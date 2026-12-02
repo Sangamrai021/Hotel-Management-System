@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGuests, guestsKeys } from "../../hooks/useGuests";
+import { useScopedPage } from "../../hooks/useScopedPage";
+import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
-import { DEFAULT_PAGE } from "../../config/constants";
 
 const LoadingSkeleton = () => (
   <div className="page-container">
@@ -28,10 +29,11 @@ const LoadingSkeleton = () => (
 
 const Guests = () => {
     const [search, setSearch] = useState("");
-    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
+    const { selectedHotelId } = useHotelContext();
+    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useGuests(currentPage, search);
+    const { data, isLoading } = useGuests(currentPage, search, selectedHotelId);
 
     const guests = data?.guests || [];
     const totalPages = data?.totalPages || 1;

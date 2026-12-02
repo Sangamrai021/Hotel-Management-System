@@ -2,31 +2,34 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
+import { useHotelContext } from "../../context/HotelScopeContext";
+import { useScopedPage } from "../../hooks/useScopedPage";
 import { usePaymentSummary } from "../../hooks/usePayments";
 import API from "../../api/axios";
-import { DEFAULT_PAGE, PAGE_SIZE } from "../../config/constants";
+import { PAGE_SIZE } from "../../config/constants";
 
 const Payments = () => {
     const [activeTab, setActiveTab] = useState("pending");
-    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
     const [paymentModal, setPaymentModal] = useState({ show: false, invoice: null });
     const [paymentForm, setPaymentForm] = useState({ method: "Cash", transactionId: "" });
     const [paymentLoading, setPaymentLoading] = useState(false);
     const [paymentSuccess, setPaymentSuccess] = useState(null);
     const { user } = useAuth();
+    const { selectedHotelId } = useHotelContext();
+    const [currentPage, setCurrentPage] = useScopedPage(`${selectedHotelId}:${activeTab}`);
     const navigate = useNavigate();
 
     const paymentStatus = activeTab === "pending" ? "Pending" : activeTab === "collected" ? "Paid" : undefined;
 
     const { data: invoicesData, isLoading: invoicesLoading } = useQuery({
-        queryKey: ["invoices", "payments", { paymentStatus, page: currentPage }],
+        queryKey: ["invoices", "payments", { paymentStatus, page: currentPage, hotelId: selectedHotelId }],
         queryFn: () => API.get("/invoices", {
-            params: { paymentStatus, page: currentPage, limit: PAGE_SIZE },
+            params: { paymentStatus, page: currentPage, limit: PAGE_SIZE, hotelId: selectedHotelId || undefined },
         }).then(r => r.data),
         placeholderData: keepPreviousData,
     });
 
-    const { data: summary, isLoading: summaryLoading } = usePaymentSummary();
+    const { data: summary, isLoading: summaryLoading } = usePaymentSummary(selectedHotelId);
 
     const invoices = invoicesData?.invoices || [];
     const totalPages = invoicesData?.totalPages || 1;

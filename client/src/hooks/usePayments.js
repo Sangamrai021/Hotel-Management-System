@@ -4,31 +4,31 @@ import { PAGE_SIZE } from "../config/constants";
 
 export const paymentsKeys = {
     all: ["payments"],
-    list: (page) => ["payments", "list", { page }],
-    summary: () => ["payments", "summary"],
+    list: (page, hotelId) => ["payments", "list", { page, hotelId }],
+    summary: (hotelId) => ["payments", "summary", { hotelId }],
 };
 
-export const fetchPayments = async (page) => {
-    const res = await API.get("/payments", { params: { page, limit: PAGE_SIZE } });
+export const fetchPayments = async (page, hotelId) => {
+    const res = await API.get("/payments", { params: { page, limit: PAGE_SIZE, hotelId: hotelId || undefined } });
     return res.data;
 };
 
-export const fetchPaymentSummary = async () => {
-    const res = await API.get("/payments/summary");
+export const fetchPaymentSummary = async (hotelId) => {
+    const res = await API.get("/payments/summary", { params: { hotelId: hotelId || undefined } });
     return res.data;
 };
 
-export const usePayments = (page) => {
+export const usePayments = (page, hotelId) => {
     return useQuery({
-        queryKey: paymentsKeys.list(page),
-        queryFn: () => fetchPayments(page),
+        queryKey: paymentsKeys.list(page, hotelId),
+        queryFn: () => fetchPayments(page, hotelId),
         placeholderData: keepPreviousData,
     });
 };
 
-export const usePaymentSummary = () => {
+export const usePaymentSummary = (hotelId) => {
     return useQuery({
-        queryKey: paymentsKeys.summary(),
-        queryFn: fetchPaymentSummary,
+        queryKey: paymentsKeys.summary(hotelId),
+        queryFn: () => fetchPaymentSummary(hotelId),
     });
 };

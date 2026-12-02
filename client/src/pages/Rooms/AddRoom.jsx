@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useHotelContext } from "../../context/HotelScopeContext";
 import { useAllHotels } from "../../hooks/useHotels";
 import API from "../../api/axios";
 
 const AddRoom = () => {
     const { user } = useAuth();
+    const { selectedHotelId } = useHotelContext();
     const [form, setForm] = useState({
         roomNumber: "",
         roomType: "Standard",
@@ -14,7 +16,7 @@ const AddRoom = () => {
     });
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [selectedHotel, setSelectedHotel] = useState("");
+    const [selectedHotel, setSelectedHotel] = useState(selectedHotelId);
     const navigate = useNavigate();
 
     const { data: hotelsData } = useAllHotels({ enabled: user?.role === "SuperAdmin" });

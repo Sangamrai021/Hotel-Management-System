@@ -1,24 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
+import { useHotelContext } from "../context/HotelScopeContext";
 import { dashboardKeys, fetchDashboardStats } from "../hooks/useDashboardStats";
 import { roomsKeys, fetchRooms } from "../hooks/useRooms";
 import { guestsKeys, fetchGuests } from "../hooks/useGuests";
 import { bookingsKeys, fetchBookings } from "../hooks/useBookings";
 import { invoicesKeys, fetchInvoices } from "../hooks/useInvoices";
 import { paymentsKeys, fetchPayments } from "../hooks/usePayments";
-import { hotelsKeys, fetchHotels } from "../hooks/useHotels";
+import { hotelsKeys, fetchHotels, useAllHotels } from "../hooks/useHotels";
 import { usersKeys, fetchUsers } from "../hooks/useUsers";
 import { STALE_TIME_30S } from "../config/constants";
 
 const Navbar = () => {
     const { logout, user } = useAuth();
+    const { selectedHotelId, setSelectedHotelId } = useHotelContext();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const { data: hotelsData } = useAllHotels({ enabled: user?.role === "SuperAdmin" });
     const [showModal, setShowModal] = useState(false);
     const [showDropdown, setShowDropdown] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    useEffect(() => {
+        if (!selectedHotelId) return;
+        const hotels = hotelsData?.hotels || [];
+        if (hotels.length > 0 && !hotels.some((hotel) => hotel._id === selectedHotelId)) {
+            setSelectedHotelId("");
+        }
+    }, [selectedHotelId, hotelsData, setSelectedHotelId]);
 
     const prefetch = (queryKey, queryFn) => {
         queryClient.prefetchQuery({ queryKey, queryFn, staleTime: STALE_TIME_30S });
@@ -165,6 +176,14 @@ const Navbar = () => {
             width: 100%;
             text-align: center;
           }
+          .nav-links-wrapper .hotel-scope {
+            width: 100%;
+            justify-content: center;
+          }
+          .nav-links-wrapper .hotel-scope select {
+            width: 100%;
+            max-width: none;
+          }
         }
 
         .nav-overlay {
@@ -203,33 +222,50 @@ const Navbar = () => {
                 {/* Navigation Links */}
                 <div className={"nav-links-wrapper" + (mobileMenuOpen ? " open" : "")} onClick={() => mobileMenuOpen && setMobileMenuOpen(false)}>
                     <div style={styles.links}>
-                    <Link to="/" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(dashboardKeys.stats(), fetchDashboardStats)}>
+                    {user?.role === "SuperAdmin" && (
+                        <div className="hotel-scope" style={styles.hotelScope}>
+                            <select
+                                aria-label="Filter by hotel"
+                                value={selectedHotelId}
+                                onChange={(e) => setSelectedHotelId(e.target.value)}
+                                style={styles.hotelScopeSelect}
+                                disabled={!hotelsData}
+                            >
+                                <option value="">All hotels</option>
+                                {(hotelsData?.hotels || []).map((hotel) => (
+                                    <option key={hotel._id} value={hotel._id}>{hotel.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
+
+                    <Link to="/" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(dashboardKeys.stats(selectedHotelId), () => fetchDashboardStats(selectedHotelId))}>
                         Dashboard
                     </Link>
 
                     {["SuperAdmin", "Manager", "Receptionist"].includes(user?.role) && (
-                        <Link to="/rooms" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(roomsKeys.list(1, "", "", ""), () => fetchRooms(1, "", "", ""))}>
+                        <Link to="/rooms" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(roomsKeys.list(1, "", "", "", selectedHotelId), () => fetchRooms(1, "", "", "", selectedHotelId))}>
                             Rooms
                         </Link>
                     )}
 
                     {["SuperAdmin", "Manager", "Receptionist"].includes(user?.role) && (
-                        <Link to="/guests" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(guestsKeys.list(1, ""), () => fetchGuests(1, ""))}>
+                        <Link to="/guests" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(guestsKeys.list(1, "", selectedHotelId), () => fetchGuests(1, "", selectedHotelId))}>
                             Guests
                         </Link>
                     )}
 
                     {["SuperAdmin", "Manager", "Receptionist"].includes(user?.role) && (
-                        <Link to="/bookings" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(bookingsKeys.list(1, ""), () => fetchBookings(1, ""))}>
+                        <Link to="/bookings" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(bookingsKeys.list(1, "", selectedHotelId), () => fetchBookings(1, "", selectedHotelId))}>
                             Bookings
                         </Link>
                     )}
 
-                    <Link to="/invoices" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(invoicesKeys.list(1, ""), () => fetchInvoices(1, ""))}>
+                    <Link to="/invoices" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(invoicesKeys.list(1, "", selectedHotelId), () => fetchInvoices(1, "", selectedHotelId))}>
                         Invoices
                     </Link>
 
-                    <Link to="/payments" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(paymentsKeys.list(1), () => fetchPayments(1))}>
+                    <Link to="/payments" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(paymentsKeys.list(1, selectedHotelId), () => fetchPayments(1, selectedHotelId))}>
                         Payments
                     </Link>
 
@@ -448,6 +484,23 @@ const styles = {
         padding: "8px 12px",
         borderRadius: "6px",
         border: "1px solid transparent",
+    },
+    hotelScope: {
+        display: "flex",
+        alignItems: "center",
+        padding: "4px 6px",
+        borderRadius: "6px",
+        backgroundColor: "rgba(255,255,255,0.1)",
+    },
+    hotelScopeSelect: {
+        backgroundColor: "#252545",
+        color: "white",
+        border: "1px solid rgba(255,255,255,0.2)",
+        borderRadius: "4px",
+        padding: "6px 8px",
+        fontSize: "13px",
+        maxWidth: "180px",
+        cursor: "pointer",
     },
     logout: {
         backgroundColor: "#e63946",

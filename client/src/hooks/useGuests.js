@@ -4,12 +4,12 @@ import { PAGE_SIZE } from "../config/constants";
 
 export const guestsKeys = {
     all: ["guests"],
-    list: (page, search) => ["guests", "list", { page, search }],
+    list: (page, search, hotelId) => ["guests", "list", { page, search, hotelId }],
     detail: (id) => ["guests", "detail", id],
 };
 
-export const fetchGuests = async (page, search) => {
-    const res = await API.get("/guests", { params: { search, page, limit: PAGE_SIZE } });
+export const fetchGuests = async (page, search, hotelId) => {
+    const res = await API.get("/guests", { params: { search, page, limit: PAGE_SIZE, hotelId: hotelId || undefined } });
     return res.data;
 };
 
@@ -18,10 +18,10 @@ export const fetchGuestById = async (id) => {
     return res.data;
 };
 
-export const useGuests = (page, search) => {
+export const useGuests = (page, search, hotelId) => {
     return useQuery({
-        queryKey: guestsKeys.list(page, search),
-        queryFn: () => fetchGuests(page, search),
+        queryKey: guestsKeys.list(page, search, hotelId),
+        queryFn: () => fetchGuests(page, search, hotelId),
         placeholderData: keepPreviousData,
     });
 };

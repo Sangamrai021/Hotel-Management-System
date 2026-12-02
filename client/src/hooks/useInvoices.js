@@ -4,12 +4,12 @@ import { PAGE_SIZE } from "../config/constants";
 
 export const invoicesKeys = {
     all: ["invoices"],
-    list: (page, search) => ["invoices", "list", { page, search }],
+    list: (page, search, hotelId) => ["invoices", "list", { page, search, hotelId }],
     byBooking: (bookingId) => ["invoices", "booking", bookingId],
 };
 
-export const fetchInvoices = async (page, search) => {
-    const res = await API.get("/invoices", { params: { search, page, limit: PAGE_SIZE } });
+export const fetchInvoices = async (page, search, hotelId) => {
+    const res = await API.get("/invoices", { params: { search, page, limit: PAGE_SIZE, hotelId: hotelId || undefined } });
     return res.data;
 };
 
@@ -18,10 +18,10 @@ export const fetchInvoiceByBooking = async (bookingId) => {
     return res.data;
 };
 
-export const useInvoices = (page, search) => {
+export const useInvoices = (page, search, hotelId) => {
     return useQuery({
-        queryKey: invoicesKeys.list(page, search),
-        queryFn: () => fetchInvoices(page, search),
+        queryKey: invoicesKeys.list(page, search, hotelId),
+        queryFn: () => fetchInvoices(page, search, hotelId),
         placeholderData: keepPreviousData,
     });
 };

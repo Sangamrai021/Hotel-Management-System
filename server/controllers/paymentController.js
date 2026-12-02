@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Payment from "../models/Payment.js";
 import Invoice from "../models/Invoice.js";
 import Booking from "../models/Booking.js";
@@ -151,7 +152,10 @@ export const getPaymentSummary = asyncHandler(async (req, res) => {
     ? req.query.hotelId || null
     : req.user.hotel;
 
-  const filter = hotelId ? { hotel: hotelId } : {};
+  const hotelObjectId = hotelId && mongoose.Types.ObjectId.isValid(hotelId)
+    ? new mongoose.Types.ObjectId(hotelId)
+    : null;
+  const filter = hotelObjectId ? { hotel: hotelObjectId } : {};
 
   const monthStart = new Date();
   monthStart.setDate(1);

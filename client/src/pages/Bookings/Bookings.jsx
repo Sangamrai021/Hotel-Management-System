@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBookings, bookingsKeys } from "../../hooks/useBookings";
+import { useScopedPage } from "../../hooks/useScopedPage";
+import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
-import { DEFAULT_PAGE } from "../../config/constants";
 
 const getStatusColor = (status) => {
     switch (status) {
@@ -41,10 +42,11 @@ const LoadingSkeleton = () => (
 
 const Bookings = () => {
     const [status, setStatus] = useState("");
-    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
+    const { selectedHotelId } = useHotelContext();
+    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useBookings(currentPage, status);
+    const { data, isLoading } = useBookings(currentPage, status, selectedHotelId);
 
     const bookings = data?.bookings || [];
     const totalPages = data?.totalPages || 1;

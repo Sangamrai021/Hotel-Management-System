@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useDashboardStats } from "../../hooks/useDashboardStats";
+import { useHotelContext } from "../../context/HotelScopeContext";
 
 const AnimatedCounter = ({ value, duration = 1500 }) => {
   const [display, setDisplay] = useState(0);
@@ -10,7 +11,6 @@ const AnimatedCounter = ({ value, duration = 1500 }) => {
 
   useEffect(() => {
     if (value === undefined || value === null) return;
-    if (value <= 0) { setDisplay(0); return; }
 
     start.current = null;
     const from = 0;
@@ -123,8 +123,9 @@ const BADGE_COLORS = {
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const { selectedHotelId } = useHotelContext();
   const navigate = useNavigate();
-  const { data: stats, isLoading, isError, error, refetch } = useDashboardStats();
+  const { data: stats, isLoading, isError, error, refetch } = useDashboardStats(selectedHotelId);
 
   if (isLoading) return <LoadingSkeleton />;
   if (isError) return <ErrorState message={error?.message || "Failed to load dashboard stats"} onRetry={() => refetch()} />;
