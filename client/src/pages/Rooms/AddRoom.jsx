@@ -17,7 +17,7 @@ const AddRoom = () => {
     const [selectedHotel, setSelectedHotel] = useState("");
     const navigate = useNavigate();
 
-    const { data: hotelsData } = useAllHotels();
+    const { data: hotelsData } = useAllHotels({ enabled: user?.role === "SuperAdmin" });
     const hotels = hotelsData?.hotels || hotelsData || [];
 
     const handleChange = (e) => {

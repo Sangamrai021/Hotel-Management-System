@@ -38,10 +38,11 @@ export const useHotel = (id) => {
     });
 };
 
-export const useAllHotels = () => {
+export const useAllHotels = ({ enabled = true } = {}) => {
     return useQuery({
         queryKey: hotelsKeys.all,
         queryFn: fetchAllHotels,
         staleTime: 5 * 60 * 1000,
+        enabled,
     });
 };
