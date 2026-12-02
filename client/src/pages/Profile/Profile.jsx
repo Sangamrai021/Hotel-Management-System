@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../api/axios";
+import { PASSWORD_MIN_LENGTH } from "../../config/constants";
 
 const Profile = () => {
     const { user, login, token } = useAuth();
@@ -74,7 +75,7 @@ const Profile = () => {
         if (passwordForm.newPassword !== passwordForm.confirmPassword)
             return setPasswordError("New passwords do not match");
 
-        if (passwordForm.newPassword.length < 8)
+        if (passwordForm.newPassword.length < PASSWORD_MIN_LENGTH)
             return setPasswordError("New password must be at least 8 characters");
 
         setLoading(true);

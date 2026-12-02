@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import { JWT_EXPIRES_IN } from "../config/constants.js";
+import { BCRYPT_ROUNDS, JWT_EXPIRES_IN, PASSWORD_MIN_LENGTH } from "../config/constants.js";
 
 export const loginUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
@@ -77,7 +77,7 @@ export const changePassword = asyncHandler(async (req, res) => {
   if (!currentPassword || !newPassword)
     return res.status(400).json({ message: "Both current and new password are required" });
 
-  if (newPassword.length < 8)
+  if (newPassword.length < PASSWORD_MIN_LENGTH)
     return res.status(400).json({ message: "New password must be at least 8 characters" });
 
   const user = await User.findById(req.user._id);
@@ -86,7 +86,7 @@ export const changePassword = asyncHandler(async (req, res) => {
   if (!isMatch)
     return res.status(400).json({ message: "Current password is incorrect" });
 
-  user.password = await bcrypt.hash(newPassword, 10);
+  user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
   await user.save();
 
   res.json({ message: "Password changed successfully" });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import API from "../../api/axios";
+import { DROPDOWN_LIMIT, STALE_TIME_5M } from "../../config/constants";
 
 const AddBooking = () => {
     const [form, setForm] = useState({
@@ -17,13 +18,13 @@ const AddBooking = () => {
 
     const { data: guestsData } = useQuery({
         queryKey: ["guests", "dropdown"],
-        queryFn: () => API.get("/guests", { params: { limit: 50 } }).then(r => r.data),
-        staleTime: 5 * 60 * 1000,
+        queryFn: () => API.get("/guests", { params: { limit: DROPDOWN_LIMIT } }).then(r => r.data),
+        staleTime: STALE_TIME_5M,
     });
     const { data: roomsData } = useQuery({
         queryKey: ["rooms", "dropdown"],
-        queryFn: () => API.get("/rooms", { params: { status: "Available", limit: 50 } }).then(r => r.data),
-        staleTime: 5 * 60 * 1000,
+        queryFn: () => API.get("/rooms", { params: { status: "Available", limit: DROPDOWN_LIMIT } }).then(r => r.data),
+        staleTime: STALE_TIME_5M,
     });
 
     const guests = guestsData?.guests || [];

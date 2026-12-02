@@ -1,7 +1,7 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
+import { BCRYPT_ROUNDS, DEFAULT_PAGE, PAGE_SIZE, PASSWORD_MIN_LENGTH } from "../config/constants.js";
 
 export const createUser = asyncHandler(async (req, res) => {
   const { name, email, password, role, hotel, phone } = req.body;
@@ -16,10 +16,10 @@ export const createUser = asyncHandler(async (req, res) => {
   if (exists)
     return res.status(400).json({ message: "User with this email already exists" });
 
-  if (password.length < 8)
+  if (password.length < PASSWORD_MIN_LENGTH)
     return res.status(400).json({ message: "Password must be at least 8 characters" });
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+  const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
   const user = await User.create({
     name,
@@ -91,9 +91,9 @@ export const updateUser = asyncHandler(async (req, res) => {
 
   // Hash new password if provided
   if (password) {
-    if (password.length < 8)
+    if (password.length < PASSWORD_MIN_LENGTH)
       return res.status(400).json({ message: "Password must be at least 8 characters" });
-    req.body.password = await bcrypt.hash(password, 10);
+    req.body.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
   } else {
     delete req.body.password;
   }

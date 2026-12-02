@@ -6,6 +6,7 @@ import mongoSanitize from "express-mongo-sanitize";
 import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { JSON_BODY_LIMIT, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS } from "./config/constants.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import hotelRoutes from "./routes/hotelRoutes.js";
@@ -34,12 +35,12 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
 
 app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true }));
 
-app.use(express.json({ limit: "50kb" }));
+app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(mongoSanitize());
 
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
+  windowMs: LOGIN_WINDOW_MS,
+  limit: LOGIN_MAX_ATTEMPTS,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many login attempts. Please try again later." },

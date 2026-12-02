@@ -10,6 +10,7 @@ import { invoicesKeys, fetchInvoices } from "../hooks/useInvoices";
 import { paymentsKeys, fetchPayments } from "../hooks/usePayments";
 import { hotelsKeys, fetchHotels } from "../hooks/useHotels";
 import { usersKeys, fetchUsers } from "../hooks/useUsers";
+import { STALE_TIME_30S } from "../config/constants";
 
 const Navbar = () => {
     const { logout, user } = useAuth();
@@ -20,7 +21,7 @@ const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const prefetch = (queryKey, queryFn) => {
-        queryClient.prefetchQuery({ queryKey, queryFn, staleTime: 30 * 1000 });
+        queryClient.prefetchQuery({ queryKey, queryFn, staleTime: STALE_TIME_30S });
     };
 
     const handleLogout = () => {

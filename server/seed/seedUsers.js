@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import User from "../models/User.js";
 import Hotel from "../models/Hotel.js";
+import { BCRYPT_ROUNDS } from "../config/constants.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -45,7 +46,7 @@ const users = [
   {
     name: "Super Admin",
     email: "superadmin@hotel.com",
-    password: await bcrypt.hash("admin123", 10),
+    password: await bcrypt.hash("admin123", BCRYPT_ROUNDS),
     role: "SuperAdmin",
     hotel: null,
     isActive: true,
@@ -53,7 +54,7 @@ const users = [
   {
     name: "Ram Sharma",
     email: "manager@hotel.com",
-    password: await bcrypt.hash("manager123", 10),
+    password: await bcrypt.hash("manager123", BCRYPT_ROUNDS),
     role: "Manager",
     hotel: himalaya,
     isActive: true,
@@ -61,7 +62,7 @@ const users = [
   {
     name: "Sita Thapa",
     email: "reception@hotel.com",
-    password: await bcrypt.hash("reception123", 10),
+    password: await bcrypt.hash("reception123", BCRYPT_ROUNDS),
     role: "Receptionist",
     hotel: himalaya,
     isActive: true,
@@ -69,7 +70,7 @@ const users = [
   {
     name: "Hari Poudel",
     email: "accounts@hotel.com",
-    password: await bcrypt.hash("accounts123", 10),
+    password: await bcrypt.hash("accounts123", BCRYPT_ROUNDS),
     role: "Accountant",
     hotel: himalaya,
     isActive: true,

@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import API from "../api/axios";
-import { PAGE_SIZE } from "../config/constants";
+import { ALL_HOTELS_LIMIT, PAGE_SIZE, STALE_TIME_5M } from "../config/constants";
 
 export const hotelsKeys = {
     all: ["hotels"],
@@ -14,7 +14,7 @@ export const fetchHotels = async (page, search) => {
 };
 
 export const fetchAllHotels = async () => {
-    const res = await API.get("/hotels", { params: { limit: 100 } });
+    const res = await API.get("/hotels", { params: { limit: ALL_HOTELS_LIMIT } });
     return res.data;
 };
 
@@ -43,7 +43,7 @@ export const useAllHotels = ({ enabled = true } = {}) => {
     return useQuery({
         queryKey: hotelsKeys.all,
         queryFn: fetchAllHotels,
-        staleTime: 5 * 60 * 1000,
+        staleTime: STALE_TIME_5M,
         enabled,
     });
 };
