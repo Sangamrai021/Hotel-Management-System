@@ -25,33 +25,72 @@ export const collectPayment = async (req, res) => {
 
     // Check if already paid
     if (invoice.paymentStatus === "Paid")
-      return res.status(400).json({ message: "Invoice is already paid" });
+      return res.status(409).json({ message: "Invoice is already paid" });
 
     // Get booking
     const booking = await Booking.findById(invoice.booking);
     if (!booking)
       return res.status(404).json({ message: "Booking not found" });
 
-    // Create payment record
-    const payment = await Payment.create({
-      invoice: invoice._id,
-      booking: booking._id,
-      hotel: invoice.hotel,
-      amount: invoice.totalAmount,
-      method,
-      status: "Paid",
-      transactionId: transactionId || null,
-      collectedBy: req.user._id,
-      paidAt: new Date(),
-    });
+    const previousStatus = invoice.paymentStatus;
 
-    // Update invoice payment status
-    invoice.paymentStatus = "Paid";
-    invoice.paymentMethod = method;
-    invoice.transactionId = transactionId || null;
-    invoice.paidAt = new Date();
-    invoice.collectedBy = req.user._id;
-    await invoice.save();
+    // Atomically claim the invoice so only one collection can succeed
+    const claimed = await Invoice.findOneAndUpdate(
+      { _id: invoiceId, paymentStatus: { $ne: "Paid" } },
+      {
+        $set: {
+          paymentStatus: "Paid",
+          paymentMethod: method,
+          transactionId: transactionId || null,
+          paidAt: new Date(),
+          collectedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
+
+    if (!claimed)
+      return res.status(409).json({ message: "Invoice is already paid" });
+
+    let payment;
+    try {
+      payment = await Payment.create({
+        invoice: claimed._id,
+        booking: claimed.booking,
+        hotel: claimed.hotel,
+        amount: claimed.totalAmount,
+        method,
+        status: "Paid",
+        transactionId: transactionId || null,
+        collectedBy: req.user._id,
+        paidAt: new Date(),
+      });
+    } catch (error) {
+      // Never leave an invoice marked Paid when the payment record failed
+      await Invoice.updateOne(
+        { _id: claimed._id },
+        {
+          $set: {
+            paymentStatus: previousStatus,
+            paymentMethod: null,
+            transactionId: null,
+            paidAt: null,
+            collectedBy: null,
+          },
+        }
+      );
+
+      if (error.code === 11000) {
+        const duplicateField = error.keyPattern ? Object.keys(error.keyPattern)[0] : null;
+        return res.status(409).json({
+          message:
+            duplicateField === "invoice"
+              ? "Payment has already been collected for this invoice"
+              : "Transaction ID has already been used",
+        });
+      }
+      throw error;
+    }
 
     const populated = await Payment.findById(payment._id)
       .populate("invoice", "guestName roomNumber totalAmount")
