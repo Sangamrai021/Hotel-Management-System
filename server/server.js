@@ -5,6 +5,7 @@ import helmet from "helmet";
 import mongoSanitize from "express-mongo-sanitize";
 import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import hotelRoutes from "./routes/hotelRoutes.js";
@@ -58,6 +59,8 @@ app.use("/api/dashboard", dashboardRoutes);
 app.get("/", (req, res) => {
   res.json({ message: "Hotel Management API is running" });
 });
+
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 9000;
 app.listen(PORT, () => {
