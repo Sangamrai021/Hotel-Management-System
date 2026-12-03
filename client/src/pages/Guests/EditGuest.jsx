@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
-import { useGuest } from "../../hooks/useGuests";
+import { useGuest, guestsKeys } from "../../hooks/useGuests";
+import { bookingsKeys } from "../../hooks/useBookings";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateGuestForm } from "../../utils/formValidation";
@@ -12,6 +14,7 @@ const EditGuest = () => {
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { id } = useParams();
 
     const { data: guestData, isLoading: guestLoading, isError: guestLoadError, error: guestFetchError } = useGuest(id);
@@ -57,7 +60,10 @@ const EditGuest = () => {
 
         setLoading(true);
         try {
-            await API.put(`/guests/${id}`, form);
+            const res = await API.put(`/guests/${id}`, form);
+            queryClient.setQueryData(guestsKeys.detail(id), res.data);
+            queryClient.invalidateQueries({ queryKey: guestsKeys.all });
+            queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
             navigate("/guests");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to update guest");

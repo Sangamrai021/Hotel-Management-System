@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAllHotels } from "../../hooks/useHotels";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAllHotels, hotelsKeys } from "../../hooks/useHotels";
+import { usersKeys } from "../../hooks/useUsers";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateUserForm } from "../../utils/formValidation";
@@ -19,6 +21,7 @@ const AddUser = () => {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const { data: hotelsData } = useAllHotels();
     const hotels = hotelsData?.hotels || [];
@@ -44,6 +47,8 @@ const AddUser = () => {
         setLoading(true);
         try {
             await API.post("/users", form);
+            queryClient.invalidateQueries({ queryKey: usersKeys.all });
+            queryClient.invalidateQueries({ queryKey: hotelsKeys.all });
             navigate("/users");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to add user");

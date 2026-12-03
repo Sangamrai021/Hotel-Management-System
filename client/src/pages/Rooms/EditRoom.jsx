@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
-import { useRoom } from "../../hooks/useRooms";
+import { useRoom, roomsKeys } from "../../hooks/useRooms";
+import { bookingsKeys } from "../../hooks/useBookings";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateRoomForm } from "../../utils/formValidation";
@@ -12,6 +15,7 @@ const EditRoom = () => {
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { id } = useParams();
 
     const { data: roomData, isLoading: roomLoading, isError: roomLoadError, error: roomFetchError } = useRoom(id);
@@ -55,7 +59,11 @@ const EditRoom = () => {
 
         setLoading(true);
         try {
-            await API.put(`/rooms/${id}`, form);
+            const res = await API.put(`/rooms/${id}`, form);
+            queryClient.setQueryData(roomsKeys.detail(id), res.data);
+            queryClient.invalidateQueries({ queryKey: roomsKeys.all });
+            queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
             navigate("/rooms");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to update room");

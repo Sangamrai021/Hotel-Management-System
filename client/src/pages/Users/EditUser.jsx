@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useUser } from "../../hooks/useUsers";
-import { useAllHotels } from "../../hooks/useHotels";
+import { useQueryClient } from "@tanstack/react-query";
+import { useUser, usersKeys } from "../../hooks/useUsers";
+import { useAllHotels, hotelsKeys } from "../../hooks/useHotels";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateUserForm } from "../../utils/formValidation";
@@ -12,6 +13,7 @@ const EditUser = () => {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { id } = useParams();
 
     const { data: userData, isLoading: userLoading, isError: userLoadError, error: userFetchError } = useUser(id);
@@ -70,7 +72,10 @@ const EditUser = () => {
             const payload = { ...form };
             // Don't send empty password
             if (!payload.password) delete payload.password;
-            await API.put(`/users/${id}`, payload);
+            const res = await API.put(`/users/${id}`, payload);
+            queryClient.setQueryData(usersKeys.detail(id), res.data);
+            queryClient.invalidateQueries({ queryKey: usersKeys.all });
+            queryClient.invalidateQueries({ queryKey: hotelsKeys.all });
             navigate("/users");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to update user");

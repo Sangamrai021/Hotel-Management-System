@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { hotelsKeys } from "../../hooks/useHotels";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateHotelForm } from "../../utils/formValidation";
@@ -16,6 +18,7 @@ const AddHotel = () => {
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -34,6 +37,7 @@ const AddHotel = () => {
         setLoading(true);
         try {
             await API.post("/hotels", form);
+            queryClient.invalidateQueries({ queryKey: hotelsKeys.all });
             navigate("/hotels");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to add hotel");

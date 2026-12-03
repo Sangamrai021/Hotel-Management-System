@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useHotel } from "../../hooks/useHotels";
+import { useQueryClient } from "@tanstack/react-query";
+import { useHotel, hotelsKeys } from "../../hooks/useHotels";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateHotelForm } from "../../utils/formValidation";
@@ -10,6 +11,7 @@ const EditHotel = () => {
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { id } = useParams();
 
     const { data: hotelData, isLoading: hotelLoading, isError: hotelLoadError, error: hotelFetchError } = useHotel(id);
@@ -51,7 +53,9 @@ const EditHotel = () => {
 
         setLoading(true);
         try {
-            await API.put(`/hotels/${id}`, form);
+            const res = await API.put(`/hotels/${id}`, form);
+            queryClient.setQueryData(hotelsKeys.detail(id), (prev) => (prev ? { ...prev, ...res.data } : res.data));
+            queryClient.invalidateQueries({ queryKey: hotelsKeys.all });
             navigate("/hotels");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to update hotel");

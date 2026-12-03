@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import { useAllHotels } from "../../hooks/useHotels";
+import { guestsKeys } from "../../hooks/useGuests";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateGuestForm } from "../../utils/formValidation";
@@ -23,6 +26,7 @@ const AddGuest = () => {
     const [loading, setLoading] = useState(false);
     const [selectedHotel, setSelectedHotel] = useState(selectedHotelId);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const { data: hotelsData } = useAllHotels({ enabled: user?.role === "SuperAdmin" });
     const hotels = hotelsData?.hotels || hotelsData || [];
@@ -49,6 +53,8 @@ const AddGuest = () => {
             const payload = { ...form };
             if (user?.role === "SuperAdmin") payload.hotelId = selectedHotel;
             await API.post("/guests", payload);
+            queryClient.invalidateQueries({ queryKey: guestsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
             navigate("/guests");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to add guest");

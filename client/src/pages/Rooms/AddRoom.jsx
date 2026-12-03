@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
-import { useAllHotels } from "../../hooks/useHotels";
+import { useAllHotels, hotelsKeys } from "../../hooks/useHotels";
+import { roomsKeys } from "../../hooks/useRooms";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { validateRoomForm } from "../../utils/formValidation";
@@ -21,6 +24,7 @@ const AddRoom = () => {
     const [loading, setLoading] = useState(false);
     const [selectedHotel, setSelectedHotel] = useState(selectedHotelId);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const { data: hotelsData } = useAllHotels({ enabled: user?.role === "SuperAdmin" });
     const hotels = hotelsData?.hotels || hotelsData || [];
@@ -47,6 +51,9 @@ const AddRoom = () => {
             const payload = { ...form };
             if (user?.role === "SuperAdmin") payload.hotelId = selectedHotel;
             await API.post("/rooms", payload);
+            queryClient.invalidateQueries({ queryKey: roomsKeys.all });
+            queryClient.invalidateQueries({ queryKey: hotelsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
             navigate("/rooms");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to add room");
