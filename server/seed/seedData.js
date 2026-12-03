@@ -16,7 +16,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 dotenv.config({ path: join(__dirname, "../.env") });
 
-await mongoose.connect(process.env.MONGO_URI);
+if (process.env.NODE_ENV === "production") {
+  console.error("Refusing to run seedData in production (NODE_ENV=production).");
+  process.exit(1);
+}
 
 const atMidnight = (offsetDays) => {
   const date = new Date();
@@ -25,191 +28,271 @@ const atMidnight = (offsetDays) => {
   return date;
 };
 
-try {
-  const hotels = await Hotel.find({
-    name: { $in: ["Hotel Himalaya", "Hotel Summit"] },
-  });
-  const himalaya = hotels.find((hotel) => hotel.name === "Hotel Himalaya");
-  const summit = hotels.find((hotel) => hotel.name === "Hotel Summit");
-
-  const accountant = await User.findOne({ email: "accounts@hotel.com" });
-  const manager = await User.findOne({ email: "manager@hotel.com" });
-
-  if (!himalaya || !summit || !accountant || !manager) {
-    console.error("Required hotels or users are missing. Run `npm run seed` first.");
-    process.exit(1);
-  }
-
-  await Payment.deleteMany({});
-  await Invoice.deleteMany({});
-  await InvoiceCounter.deleteMany({});
-  await Booking.deleteMany({});
-  await Guest.deleteMany({});
-  await Room.deleteMany({});
-
-  const hotelPlans = [
+const PRESET_GUESTS = [
+  [
     {
-      hotel: himalaya,
-      rooms: [
-        { roomNumber: "101", roomType: "Standard", pricePerNight: 3500 },
-        { roomNumber: "102", roomType: "Deluxe", pricePerNight: 5500 },
-        { roomNumber: "103", roomType: "Suite", pricePerNight: 9000 },
-      ],
-      guests: [
-        {
-          name: "Aarav Sharma",
-          email: "aarav.sharma@example.com",
-          phone: "9801000001",
-          address: "Baneshwor, Kathmandu",
-          idProof: "Citizenship",
-          idNumber: "1234567890",
-        },
-        {
-          name: "Priya Gurung",
-          email: "priya.gurung@example.com",
-          phone: "9801000002",
-          address: "Lazimpat, Kathmandu",
-          idProof: "Passport",
-          idNumber: "0987654321",
-        },
-      ],
+      name: "Aarav Sharma",
+      email: "aarav.sharma@example.com",
+      phone: "9801000001",
+      address: "Baneshwor, Kathmandu",
+      idProof: "Citizenship",
+      idNumber: "1234567890",
     },
     {
-      hotel: summit,
-      rooms: [
-        { roomNumber: "201", roomType: "Standard", pricePerNight: 3200 },
-        { roomNumber: "202", roomType: "Deluxe", pricePerNight: 5200 },
-        { roomNumber: "203", roomType: "Suite", pricePerNight: 8500 },
-      ],
-      guests: [
-        {
-          name: "Bikash Thapa",
-          email: "bikash.thapa@example.com",
-          phone: "9801000003",
-          address: "Lakeside, Pokhara",
-          idProof: "License",
-          idNumber: "1122334455",
-        },
-        {
-          name: "Sneha Karki",
-          email: "sneha.karki@example.com",
-          phone: "9801000004",
-          address: "Damside, Pokhara",
-          idProof: "Citizenship",
-          idNumber: "5566778899",
-        },
-      ],
+      name: "Priya Gurung",
+      email: "priya.gurung@example.com",
+      phone: "9801000002",
+      address: "Lazimpat, Kathmandu",
+      idProof: "Passport",
+      idNumber: "0987654321",
     },
+    {
+      name: "Nabin Adhikari",
+      email: "nabin.adhikari@example.com",
+      phone: "9801000003",
+      address: "Patan, Lalitpur",
+      idProof: "License",
+      idNumber: "2233445566",
+    },
+  ],
+  [
+    {
+      name: "Bikash Thapa",
+      email: "bikash.thapa@example.com",
+      phone: "9801000004",
+      address: "Lakeside, Pokhara",
+      idProof: "License",
+      idNumber: "1122334455",
+    },
+    {
+      name: "Sneha Karki",
+      email: "sneha.karki@example.com",
+      phone: "9801000005",
+      address: "Damside, Pokhara",
+      idProof: "Citizenship",
+      idNumber: "5566778899",
+    },
+    {
+      name: "Rohan Basnet",
+      email: "rohan.basnet@example.com",
+      phone: "9801000006",
+      address: "Mahendrapul, Pokhara",
+      idProof: "Passport",
+      idNumber: "6677889900",
+    },
+  ],
+];
+
+const buildRoomsForHotel = (hotelIndex) => {
+  const base = (hotelIndex + 1) * 100;
+  const priceOffset = hotelIndex * 300;
+  return [
+    { roomNumber: String(base + 1), roomType: "Standard", pricePerNight: 3500 - priceOffset },
+    { roomNumber: String(base + 2), roomType: "Deluxe", pricePerNight: 5500 - priceOffset },
+    { roomNumber: String(base + 3), roomType: "Suite", pricePerNight: 9000 - priceOffset },
+    { roomNumber: String(base + 4), roomType: "Standard", pricePerNight: 3800 - priceOffset },
   ];
+};
 
-  const bookings = [];
-  const methods = ["Cash", "Khalti", "eSewa"];
+const buildGuestsForHotel = (hotelIndex, city) => {
+  if (PRESET_GUESTS[hotelIndex]) return PRESET_GUESTS[hotelIndex];
 
-  for (const plan of hotelPlans) {
-    const rooms = await Room.insertMany(
-      plan.rooms.map((room) => ({ ...room, hotel: plan.hotel._id }))
-    );
-    const guests = await Guest.insertMany(
-      plan.guests.map((guest) => ({ ...guest, hotel: plan.hotel._id }))
-    );
+  const proofs = ["Citizenship", "Passport", "License"];
+  return [0, 1, 2].map((idx) => {
+    const seq = hotelIndex * 10 + idx + 1;
+    return {
+      name: `Sample Guest ${String.fromCharCode(65 + hotelIndex)}${String.fromCharCode(65 + idx)}`,
+      email: `guest${seq}@example.com`,
+      phone: `9802${String(seq).padStart(6, "0")}`,
+      address: city || "Kathmandu",
+      idProof: proofs[idx % proofs.length],
+      idNumber: `${70000000 + seq}`,
+    };
+  });
+};
 
-    const bookingPlans = [
-      { guest: guests[0], room: rooms[0], checkIn: -10, checkOut: -7, status: "CheckedOut" },
-      { guest: guests[1], room: rooms[1], checkIn: -1, checkOut: 2, status: "CheckedIn" },
-      { guest: guests[0], room: rooms[2], checkIn: 5, checkOut: 8, status: "Booked" },
-    ];
+try {
+  await mongoose.connect(process.env.MONGO_URI);
 
-    for (const bookingPlan of bookingPlans) {
-      const booking = new Booking({
-        hotel: plan.hotel._id,
-        guest: bookingPlan.guest._id,
-        room: bookingPlan.room._id,
-        checkIn: atMidnight(bookingPlan.checkIn),
-        checkOut: atMidnight(bookingPlan.checkOut),
-        pricePerNight: bookingPlan.room.pricePerNight,
-        status: bookingPlan.status,
-      });
-      await booking.save();
-
-      bookings.push({
-        booking,
-        hotel: plan.hotel,
-        guest: bookingPlan.guest,
-        room: bookingPlan.room,
-      });
-    }
-  }
-
-  const occupiedRoomIds = bookings
-    .filter(({ booking }) => booking.status === "CheckedIn")
-    .map(({ booking }) => booking.room);
-
-  await Room.updateMany(
-    { _id: { $in: occupiedRoomIds } },
-    { $set: { status: "Occupied" } }
-  );
-
-  let transactionCounter = 1;
-
-  for (const { booking, hotel, guest, room } of bookings) {
-    const isPaid = booking.status !== "Booked";
-    const method = isPaid ? methods[transactionCounter % methods.length] : null;
-    const transactionId =
-      isPaid && method !== "Cash"
-        ? `TXN-${String(transactionCounter).padStart(4, "0")}`
-        : null;
-
-    const invoiceNumber = await nextInvoiceNumber(hotel._id);
-
-    const invoice = await Invoice.create({
-      booking: booking._id,
-      guest: guest._id,
-      room: room._id,
-      hotel: hotel._id,
-      invoiceNumber,
-      paymentStatus: isPaid ? "Paid" : "Pending",
-      paymentMethod: method,
-      transactionId,
-      paidAt: isPaid ? new Date() : null,
-      collectedBy: isPaid ? accountant._id : null,
-      guestName: guest.name,
-      roomNumber: room.roomNumber,
-      roomType: room.roomType,
-      checkIn: booking.checkIn,
-      checkOut: booking.checkOut,
-      days: booking.days,
-      pricePerNight: booking.pricePerNight,
-      totalAmount: booking.totalAmount,
+  const hotels = await Hotel.find({}).sort({ createdAt: 1 });
+  if (hotels.length === 0) {
+    console.error("No hotels found. Run `npm run seed` first.");
+    process.exitCode = 1;
+  } else {
+    const collectors = await User.find({
+      role: { $in: ["SuperAdmin", "Manager", "Receptionist"] },
+      isActive: true,
     });
+    const superAdmin = collectors.find((u) => u.role === "SuperAdmin");
 
-    if (isPaid) {
-      await Payment.create({
-        invoice: invoice._id,
-        booking: booking._id,
-        hotel: hotel._id,
-        amount: invoice.totalAmount,
-        method,
-        status: "Paid",
-        transactionId,
-        collectedBy: transactionCounter % 2 === 0 ? manager._id : accountant._id,
-        paidAt: invoice.paidAt,
-      });
+    if (collectors.length === 0) {
+      console.error("No collector users found. Run `npm run seed` first.");
+      process.exitCode = 1;
+    } else {
+      await Payment.deleteMany({});
+      await Invoice.deleteMany({});
+      await InvoiceCounter.deleteMany({});
+      await Booking.deleteMany({});
+      await Guest.deleteMany({});
+      await Room.deleteMany({});
+
+      const createdBookings = [];
+
+      for (let hotelIndex = 0; hotelIndex < hotels.length; hotelIndex += 1) {
+        const hotel = hotels[hotelIndex];
+        const hotelStaff = collectors.filter(
+          (u) => u.hotel && u.hotel.toString() === hotel._id.toString()
+        );
+        const collector = hotelStaff[0] || superAdmin || collectors[0];
+
+        const rooms = await Room.insertMany(
+          buildRoomsForHotel(hotelIndex).map((room) => ({ ...room, hotel: hotel._id }))
+        );
+        const guests = await Guest.insertMany(
+          buildGuestsForHotel(hotelIndex, hotel.city).map((guest) => ({ ...guest, hotel: hotel._id }))
+        );
+
+        const bookingPlans = [
+          {
+            guest: guests[0],
+            room: rooms[0],
+            checkIn: -10,
+            checkOut: -7,
+            status: "CheckedOut",
+            invoiceMode: "Paid",
+          },
+          {
+            guest: guests[1],
+            room: rooms[1],
+            checkIn: -1,
+            checkOut: 2,
+            status: "CheckedIn",
+            invoiceMode: "Paid",
+          },
+          {
+            guest: guests[2],
+            room: rooms[2],
+            checkIn: 4,
+            checkOut: 7,
+            status: "Booked",
+            invoiceMode: "Pending",
+          },
+          {
+            guest: guests[0],
+            room: rooms[3],
+            checkIn: 10,
+            checkOut: 12,
+            status: "Cancelled",
+            invoiceMode: "None",
+          },
+        ];
+
+        for (const bookingPlan of bookingPlans) {
+          const booking = new Booking({
+            hotel: hotel._id,
+            guest: bookingPlan.guest._id,
+            room: bookingPlan.room._id,
+            checkIn: atMidnight(bookingPlan.checkIn),
+            checkOut: atMidnight(bookingPlan.checkOut),
+            pricePerNight: bookingPlan.room.pricePerNight,
+            status: bookingPlan.status,
+          });
+          await booking.save();
+
+          createdBookings.push({
+            booking,
+            hotel,
+            guest: bookingPlan.guest,
+            room: bookingPlan.room,
+            collector,
+            invoiceMode: bookingPlan.invoiceMode,
+          });
+        }
+      }
+
+      const occupiedRoomIds = createdBookings
+        .filter(({ booking }) => booking.status === "CheckedIn")
+        .map(({ booking }) => booking.room);
+
+      if (occupiedRoomIds.length > 0) {
+        await Room.updateMany(
+          { _id: { $in: occupiedRoomIds } },
+          { $set: { status: "Occupied" } }
+        );
+      }
+
+      const methods = ["Cash", "Khalti", "eSewa"];
+      let transactionCounter = 1;
+
+      for (const item of createdBookings) {
+        if (item.invoiceMode === "None") continue;
+
+        const { booking, hotel, guest, room, collector, invoiceMode } = item;
+        const isPaid = invoiceMode === "Paid";
+        const method = isPaid ? methods[(transactionCounter - 1) % methods.length] : null;
+        const transactionId =
+          isPaid && method !== "Cash"
+            ? `TXN-${String(transactionCounter).padStart(4, "0")}`
+            : null;
+        const paidAt = isPaid ? new Date() : null;
+        const invoiceDate = new Date();
+        const invoiceNumber = await nextInvoiceNumber(hotel._id, invoiceDate);
+
+        const invoice = await Invoice.create({
+          booking: booking._id,
+          guest: guest._id,
+          room: room._id,
+          hotel: hotel._id,
+          invoiceNumber,
+          paymentStatus: isPaid ? "Paid" : "Pending",
+          paymentMethod: method,
+          transactionId,
+          paidAt,
+          collectedBy: isPaid ? collector._id : null,
+          guestName: guest.name,
+          roomNumber: room.roomNumber,
+          roomType: room.roomType,
+          checkIn: booking.checkIn,
+          checkOut: booking.checkOut,
+          days: booking.days,
+          pricePerNight: booking.pricePerNight,
+          totalAmount: booking.totalAmount,
+          invoiceDate,
+        });
+
+        if (isPaid) {
+          await Payment.create({
+            invoice: invoice._id,
+            booking: booking._id,
+            hotel: hotel._id,
+            amount: invoice.totalAmount,
+            method,
+            status: "Paid",
+            transactionId,
+            collectedBy: collector._id,
+            paidAt,
+          });
+        }
+
+        transactionCounter += 1;
+      }
+
+      const [roomCount, guestCount, bookingCount, invoiceCount, paymentCount] = await Promise.all([
+        Room.countDocuments(),
+        Guest.countDocuments(),
+        Booking.countDocuments(),
+        Invoice.countDocuments(),
+        Payment.countDocuments(),
+      ]);
+
+      console.log(`Seed data complete across ${hotels.length} hotel(s)!`);
+      console.log(`${roomCount} rooms, ${guestCount} guests, ${bookingCount} bookings`);
+      console.log(`${invoiceCount} invoices, ${paymentCount} payments`);
     }
-
-    transactionCounter += 1;
   }
-
-  const roomCount = await Room.countDocuments();
-  const guestCount = await Guest.countDocuments();
-  const bookingCount = await Booking.countDocuments();
-  const invoiceCount = await Invoice.countDocuments();
-  const paymentCount = await Payment.countDocuments();
-
-  console.log("Seed data complete!");
-  console.log(`${roomCount} rooms, ${guestCount} guests, ${bookingCount} bookings`);
-  console.log(`${invoiceCount} invoices, ${paymentCount} payments`);
-  process.exit(0);
 } catch (error) {
   console.error("Seed data failed:", error.message);
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  await mongoose.disconnect();
 }
