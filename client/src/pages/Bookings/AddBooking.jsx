@@ -9,7 +9,7 @@ import { dashboardKeys } from "../../hooks/useDashboardStats";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { DROPDOWN_LIMIT, STALE_TIME_5M } from "../../config/constants";
-import { validateBookingForm } from "../../utils/formValidation";
+import { addDaysToDateString, getLocalDateString, validateBookingForm } from "../../utils/formValidation";
 
 const AddBooking = () => {
     const { user } = useAuth();
@@ -42,6 +42,10 @@ const AddBooking = () => {
 
     const guests = guestsData?.guests || [];
     const rooms = roomsData?.rooms || [];
+    const today = getLocalDateString();
+    const minCheckOut = form.checkIn && form.checkIn >= today
+        ? addDaysToDateString(form.checkIn, 1)
+        : addDaysToDateString(today, 1);
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -159,6 +163,7 @@ const AddBooking = () => {
                         <input
                             name="checkIn"
                             type="date"
+                            min={today}
                             value={form.checkIn}
                             onChange={handleChange}
                             className={fieldErrors.checkIn ? "input input-error" : "input"}
@@ -174,6 +179,7 @@ const AddBooking = () => {
                         <input
                             name="checkOut"
                             type="date"
+                            min={minCheckOut}
                             value={form.checkOut}
                             onChange={handleChange}
                             className={fieldErrors.checkOut ? "input input-error" : "input"}

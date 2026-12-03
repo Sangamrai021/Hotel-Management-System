@@ -5,6 +5,37 @@ import Guest from "../models/Guest.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 
+const getTodayDateString = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const parseBookingDates = (checkIn, checkOut) => {
+  const checkInDate = new Date(checkIn);
+  const checkOutDate = new Date(checkOut);
+  if (Number.isNaN(checkInDate.getTime()) || Number.isNaN(checkOutDate.getTime())) {
+    return { error: "Invalid check-in or check-out date" };
+  }
+
+  const todayStr = getTodayDateString();
+  const checkInStr = typeof checkIn === "string" && /^\d{4}-\d{2}-\d{2}/.test(checkIn)
+    ? checkIn.slice(0, 10)
+    : checkInDate.toISOString().slice(0, 10);
+
+  if (checkInStr < todayStr) {
+    return { error: "Check-in date cannot be in the past" };
+  }
+
+  if (checkOutDate <= checkInDate) {
+    return { error: "Check-out date must be after check-in date" };
+  }
+
+  return { checkInDate, checkOutDate };
+};
+
 const isRoomAvailable = async (roomId, checkIn, checkOut, { session = null, excludeBookingId = null } = {}) => {
   const query = {
     room: roomId,
@@ -45,11 +76,9 @@ export const createBooking = asyncHandler(async (req, res) => {
       return res.status(400).json({ message: "Room does not belong to your hotel" });
   }
 
-  const checkInDate = new Date(checkIn);
-  const checkOutDate = new Date(checkOut);
-
-  if (checkOutDate <= checkInDate)
-    return res.status(400).json({ message: "Check-out date must be after check-in date" });
+  const { checkInDate, checkOutDate, error: dateError } = parseBookingDates(checkIn, checkOut);
+  if (dateError)
+    return res.status(400).json({ message: dateError });
 
   const session = await Booking.startSession();
   try {
@@ -223,13 +252,9 @@ export const checkRoomAvailability = asyncHandler(async (req, res) => {
       return res.status(403).json({ message: "Access denied" });
   }
 
-  const checkInDate = new Date(checkIn);
-  const checkOutDate = new Date(checkOut);
-  if (Number.isNaN(checkInDate.getTime()) || Number.isNaN(checkOutDate.getTime()))
-    return res.status(400).json({ message: "Invalid check-in or check-out date" });
-
-  if (checkOutDate <= checkInDate)
-    return res.status(400).json({ message: "Check-out date must be after check-in date" });
+  const { checkInDate, checkOutDate, error: dateError } = parseBookingDates(checkIn, checkOut);
+  if (dateError)
+    return res.status(400).json({ message: dateError });
 
   const available = await isRoomAvailable(roomId, checkInDate, checkOutDate);
   res.json({ available });

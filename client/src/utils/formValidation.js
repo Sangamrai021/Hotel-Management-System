@@ -12,6 +12,19 @@ const USER_ROLES = ["SuperAdmin", "Manager", "Receptionist", "Accountant"];
 
 const isEmpty = (value) => value === undefined || value === null || String(value).trim() === "";
 
+export const getLocalDateString = (date = new Date()) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};
+
+export const addDaysToDateString = (dateStr, days) => {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    const date = new Date(year, month - 1, day + days);
+    return getLocalDateString(date);
+};
+
 export const validateRoomForm = (form, { requireHotel = false } = {}) => {
     const errors = {};
 
@@ -62,13 +75,21 @@ export const validateGuestForm = (form, { requireHotel = false } = {}) => {
 
 export const validateBookingForm = (form) => {
     const errors = {};
+    const today = getLocalDateString();
 
     if (isEmpty(form.guest)) errors.guest = "Guest is required";
     if (isEmpty(form.room)) errors.room = "Room is required";
     if (isEmpty(form.checkIn)) errors.checkIn = "Check-in date is required";
+    else if (form.checkIn < today)
+        errors.checkIn = "Check-in date cannot be in the past";
+
     if (isEmpty(form.checkOut)) errors.checkOut = "Check-out date is required";
     else if (!isEmpty(form.checkIn) && new Date(form.checkOut) <= new Date(form.checkIn))
         errors.checkOut = "Check-out date must be after check-in date";
+    else if (form.checkOut < today)
+        errors.checkOut = "Check-out date cannot be in the past";
+    else if (form.checkOut === today)
+        errors.checkOut = "Check-out date must be after today";
 
     return errors;
 };
