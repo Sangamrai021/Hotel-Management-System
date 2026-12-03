@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAllHotels } from "../../hooks/useHotels";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateUserForm } from "../../utils/formValidation";
 
 const AddUser = () => {
     const [form, setForm] = useState({
@@ -13,6 +15,7 @@ const AddUser = () => {
         phone: "",
     });
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
@@ -22,14 +25,17 @@ const AddUser = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
 
-        if (form.role !== "SuperAdmin" && !form.hotel)
-            return setError("Please assign a hotel for this role");
+        const nextErrors = validateUserForm(form);
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
 
         setLoading(true);
         try {
@@ -60,7 +66,7 @@ const AddUser = () => {
 
                 {error && <div style={styles.error}>{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Full Name *</label>
                         <input
@@ -74,6 +80,7 @@ const AddUser = () => {
                             title="Name can only contain letters and spaces"
                             required
                         />
+                        <FieldError message={fieldErrors.name} />
                     </div>
 
                     <div style={styles.field}>
@@ -88,6 +95,7 @@ const AddUser = () => {
                             placeholder="e.g. ram@hotel.com"
                             required
                         />
+                        <FieldError message={fieldErrors.email} />
                     </div>
 
                     <div style={styles.field}>
@@ -113,6 +121,7 @@ const AddUser = () => {
                                 {showPassword ? "Hide" : "Show"}
                             </button>
                         </div>
+                        <FieldError message={fieldErrors.password} />
                     </div>
 
                     <div style={styles.field}>
@@ -152,6 +161,7 @@ const AddUser = () => {
                             {form.role === "Receptionist" && "Handles bookings, check in/out, invoices and payments"}
                             {form.role === "Accountant" && "View only access to invoices and payment records"}
                         </div>
+                        <FieldError message={fieldErrors.role} />
                     </div>
 
                     {/* Hotel assignment — hide for SuperAdmin */}
@@ -173,6 +183,7 @@ const AddUser = () => {
                                     </option>
                                 ))}
                             </select>
+                            <FieldError message={fieldErrors.hotel} />
                         </div>
                     )}
 

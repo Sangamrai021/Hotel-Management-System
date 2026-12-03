@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUser } from "../../hooks/useUsers";
 import { useAllHotels } from "../../hooks/useHotels";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateUserForm } from "../../utils/formValidation";
 
 const EditUser = () => {
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: userData, isLoading: userLoading } = useUser(id);
+    const { data: userData } = useUser(id);
     const { data: hotelsData } = useAllHotels();
     const hotels = hotelsData?.hotels || [];
 
@@ -42,14 +45,17 @@ const EditUser = () => {
             ? e.target.checked
             : e.target.value;
         setForm({ ...form, [e.target.name]: value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
 
-        if (form.role !== "SuperAdmin" && !form.hotel)
-            return setError("Please assign a hotel for this role");
+        const nextErrors = validateUserForm(form, { isEdit: true });
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
 
         setLoading(true);
         try {
@@ -83,7 +89,7 @@ const EditUser = () => {
 
                 {error && <div style={styles.error}>{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Full Name *</label>
                         <input
@@ -96,6 +102,7 @@ const EditUser = () => {
                             title="Name can only contain letters and spaces"
                             required
                         />
+                        <FieldError message={fieldErrors.name} />
                     </div>
 
                     <div style={styles.field}>
@@ -109,6 +116,7 @@ const EditUser = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.email} />
                     </div>
 
                     <div style={styles.field}>
@@ -136,6 +144,7 @@ const EditUser = () => {
                                 {showPassword ? "Hide" : "Show"}
                             </button>
                         </div>
+                        <FieldError message={fieldErrors.password} />
                     </div>
 
                     <div style={styles.field}>
@@ -179,6 +188,7 @@ const EditUser = () => {
                             {form.role === "Receptionist" && "Handles bookings, check in/out, invoices and payments"}
                             {form.role === "Accountant" && "View only access to invoices and payment records"}
                         </div>
+                        <FieldError message={fieldErrors.role} />
                     </div>
 
                     {/* Hotel assignment — hide for SuperAdmin */}
@@ -200,6 +210,7 @@ const EditUser = () => {
                                     </option>
                                 ))}
                             </select>
+                            <FieldError message={fieldErrors.hotel} />
                         </div>
                     )}
 

@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useGuest } from "../../hooks/useGuests";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateGuestForm } from "../../utils/formValidation";
 
 const EditGuest = () => {
     const { user } = useAuth();
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: guestData, isLoading: guestLoading } = useGuest(id);
+    const { data: guestData } = useGuest(id);
     const [form, setForm] = useState({
         name: "",
         email: "",
@@ -36,11 +39,18 @@ const EditGuest = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const nextErrors = validateGuestForm(form);
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
+
         setLoading(true);
         try {
             await API.put(`/guests/${id}`, form);
@@ -71,7 +81,7 @@ const EditGuest = () => {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Full Name</label>
                         <input
@@ -81,6 +91,7 @@ const EditGuest = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.name} />
                     </div>
 
                     <div style={styles.field}>
@@ -95,6 +106,7 @@ const EditGuest = () => {
                             title="Please enter a valid email address (e.g. john@gmail.com)"
                             required
                         />
+                        <FieldError message={fieldErrors.email} />
                     </div>
 
                     <div style={styles.field}>
@@ -108,6 +120,7 @@ const EditGuest = () => {
                             title="Phone number must start with 97 or 98 and be exactly 10 digits"
                             required
                         />
+                        <FieldError message={fieldErrors.phone} />
                     </div>
 
                     <div style={styles.field}>
@@ -127,6 +140,7 @@ const EditGuest = () => {
                             <option value="Passport">Passport</option>
                             <option value="License">License</option>
                         </select>
+                        <FieldError message={fieldErrors.idProof} />
                     </div>
 
                     <div style={styles.field}>
@@ -140,6 +154,7 @@ const EditGuest = () => {
                             title="ID number must contain numbers only"
                             required
                         />
+                        <FieldError message={fieldErrors.idNumber} />
                     </div>
 
                     <div style={styles.buttons}>

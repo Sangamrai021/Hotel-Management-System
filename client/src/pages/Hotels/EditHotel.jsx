@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useHotel } from "../../hooks/useHotels";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateHotelForm } from "../../utils/formValidation";
 
 const EditHotel = () => {
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: hotelData, isLoading: hotelLoading } = useHotel(id);
+    const { data: hotelData } = useHotel(id);
     const [form, setForm] = useState({
         name: "",
         address: "",
@@ -30,11 +33,18 @@ const EditHotel = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const nextErrors = validateHotelForm(form);
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
+
         setLoading(true);
         try {
             await API.put(`/hotels/${id}`, form);
@@ -54,7 +64,7 @@ const EditHotel = () => {
 
                 {error && <div style={styles.error}>{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Hotel Name *</label>
                         <input
@@ -65,6 +75,7 @@ const EditHotel = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.name} />
                     </div>
 
                     <div style={styles.field}>
@@ -77,6 +88,7 @@ const EditHotel = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.address} />
                     </div>
 
                     <div style={styles.field}>
@@ -89,6 +101,7 @@ const EditHotel = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.city} />
                     </div>
 
                     <div style={styles.field}>
@@ -103,6 +116,7 @@ const EditHotel = () => {
                             title="Phone must be exactly 10 digits"
                             required
                         />
+                        <FieldError message={fieldErrors.phone} />
                     </div>
 
                     <div style={styles.field}>
@@ -116,6 +130,7 @@ const EditHotel = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.email} />
                     </div>
 
                     <div style={styles.buttons}>

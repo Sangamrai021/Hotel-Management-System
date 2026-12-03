@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import { useAllHotels } from "../../hooks/useHotels";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateGuestForm } from "../../utils/formValidation";
 
 const AddGuest = () => {
     const { user } = useAuth();
@@ -17,6 +19,7 @@ const AddGuest = () => {
         idNumber: "",
     });
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const [selectedHotel, setSelectedHotel] = useState(selectedHotelId);
     const navigate = useNavigate();
@@ -26,11 +29,21 @@ const AddGuest = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const nextErrors = validateGuestForm(
+            { ...form, hotelId: selectedHotel },
+            { requireHotel: user?.role === "SuperAdmin" }
+        );
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
+
         setLoading(true);
         try {
             const payload = { ...form };
@@ -56,7 +69,11 @@ const AddGuest = () => {
                         <label style={styles.label}>Hotel *</label>
                         <select
                             value={selectedHotel}
-                            onChange={(e) => setSelectedHotel(e.target.value)}
+                            onChange={(e) => {
+                                setSelectedHotel(e.target.value);
+                                setFieldErrors((prev) => ({ ...prev, hotelId: "" }));
+                                setError("");
+                            }}
                             style={styles.input}
                             required
                         >
@@ -65,10 +82,11 @@ const AddGuest = () => {
                                 <option key={h._id} value={h._id}>{h.name} — {h.city}</option>
                             ))}
                         </select>
+                        <FieldError message={fieldErrors.hotelId} />
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Full Name</label>
                         <input
@@ -81,6 +99,7 @@ const AddGuest = () => {
                             title="Name can only contain letters and spaces"
                             required
                         />
+                        <FieldError message={fieldErrors.name} />
                     </div>
 
                     <div style={styles.field}>
@@ -96,6 +115,7 @@ const AddGuest = () => {
                             title="Please enter a valid email address (e.g. john@gmail.com)"
                             required
                         />
+                        <FieldError message={fieldErrors.email} />
                     </div>
 
                     <div style={styles.field}>
@@ -110,6 +130,7 @@ const AddGuest = () => {
                             title="Phone number must start with 97 or 98 and be exactly 10 digits"
                             required
                         />
+                        <FieldError message={fieldErrors.phone} />
                     </div>
 
                     <div style={styles.field}>
@@ -130,6 +151,7 @@ const AddGuest = () => {
                             <option value="Passport">Passport</option>
                             <option value="License">License</option>
                         </select>
+                        <FieldError message={fieldErrors.idProof} />
                     </div>
 
                     <div style={styles.field}>
@@ -144,6 +166,7 @@ const AddGuest = () => {
                             title="ID number must contain numbers only"
                             required
                         />
+                        <FieldError message={fieldErrors.idNumber} />
                     </div>
 
                     <div style={styles.buttons}>

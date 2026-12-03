@@ -1150,3 +1150,9 @@ body {
   margin-bottom: 16px;
   font-size: 14px;
 }
+
+.form-field-error {
+  margin-top: 6px;
+  color: #c0392b;
+  font-size: 13px;
+}

@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import { useAllHotels } from "../../hooks/useHotels";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateRoomForm } from "../../utils/formValidation";
 
 const AddRoom = () => {
     const { user } = useAuth();
@@ -15,6 +17,7 @@ const AddRoom = () => {
         description: "",
     });
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const [selectedHotel, setSelectedHotel] = useState(selectedHotelId);
     const navigate = useNavigate();
@@ -24,11 +27,21 @@ const AddRoom = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const nextErrors = validateRoomForm(
+            { ...form, hotelId: selectedHotel },
+            { requireHotel: user?.role === "SuperAdmin" }
+        );
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
+
         setLoading(true);
         try {
             const payload = { ...form };
@@ -54,7 +67,11 @@ const AddRoom = () => {
                         <label style={styles.label}>Hotel *</label>
                         <select
                             value={selectedHotel}
-                            onChange={(e) => setSelectedHotel(e.target.value)}
+                            onChange={(e) => {
+                                setSelectedHotel(e.target.value);
+                                setFieldErrors((prev) => ({ ...prev, hotelId: "" }));
+                                setError("");
+                            }}
                             style={styles.input}
                             required
                         >
@@ -63,10 +80,11 @@ const AddRoom = () => {
                                 <option key={h._id} value={h._id}>{h.name} — {h.city}</option>
                             ))}
                         </select>
+                        <FieldError message={fieldErrors.hotelId} />
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Room Number</label>
                         <input
@@ -80,6 +98,7 @@ const AddRoom = () => {
                             required
 
                         />
+                        <FieldError message={fieldErrors.roomNumber} />
                     </div>
 
                     <div style={styles.field}>
@@ -89,6 +108,7 @@ const AddRoom = () => {
                             <option value="Deluxe">Deluxe</option>
                             <option value="Suite">Suite</option>
                         </select>
+                        <FieldError message={fieldErrors.roomType} />
                     </div>
 
                     <div style={styles.field}>
@@ -102,6 +122,7 @@ const AddRoom = () => {
                             placeholder="e.g. 5000"
                             required
                         />
+                        <FieldError message={fieldErrors.pricePerNight} />
                     </div>
 
                     <div style={styles.field}>

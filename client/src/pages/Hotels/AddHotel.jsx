@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateHotelForm } from "../../utils/formValidation";
 
 const AddHotel = () => {
     const [form, setForm] = useState({
@@ -11,16 +13,24 @@ const AddHotel = () => {
         email: "",
     });
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const nextErrors = validateHotelForm(form);
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
+
         setLoading(true);
         try {
             await API.post("/hotels", form);
@@ -40,7 +50,7 @@ const AddHotel = () => {
 
                 {error && <div style={styles.error}>{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Hotel Name *</label>
                         <input
@@ -52,6 +62,7 @@ const AddHotel = () => {
                             placeholder="e.g. Hotel Himalaya"
                             required
                         />
+                        <FieldError message={fieldErrors.name} />
                     </div>
 
                     <div style={styles.field}>
@@ -65,6 +76,7 @@ const AddHotel = () => {
                             placeholder="e.g. Thamel, Kathmandu"
                             required
                         />
+                        <FieldError message={fieldErrors.address} />
                     </div>
 
                     <div style={styles.field}>
@@ -78,6 +90,7 @@ const AddHotel = () => {
                             placeholder="e.g. Kathmandu"
                             required
                         />
+                        <FieldError message={fieldErrors.city} />
                     </div>
 
                     <div style={styles.field}>
@@ -93,6 +106,7 @@ const AddHotel = () => {
                             title="Phone must be exactly 10 digits"
                             required
                         />
+                        <FieldError message={fieldErrors.phone} />
                     </div>
 
                     <div style={styles.field}>
@@ -107,6 +121,7 @@ const AddHotel = () => {
                             placeholder="e.g. info@hotel.com"
                             required
                         />
+                        <FieldError message={fieldErrors.email} />
                     </div>
 
                     <div style={styles.buttons}>

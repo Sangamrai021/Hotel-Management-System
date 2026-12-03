@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useRoom } from "../../hooks/useRooms";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
+import { validateRoomForm } from "../../utils/formValidation";
 
 const EditRoom = () => {
     const { user } = useAuth();
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: roomData, isLoading: roomLoading } = useRoom(id);
+    const { data: roomData } = useRoom(id);
     const [form, setForm] = useState({
         roomNumber: "",
         roomType: "Standard",
@@ -34,11 +37,18 @@ const EditRoom = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const nextErrors = validateRoomForm(form);
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
+
         setLoading(true);
         try {
             await API.put(`/rooms/${id}`, form);
@@ -69,7 +79,7 @@ const EditRoom = () => {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Room Number</label>
                         <input
@@ -81,6 +91,7 @@ const EditRoom = () => {
                             title="Room number must contain at least one number"
                             required
                         />
+                        <FieldError message={fieldErrors.roomNumber} />
                     </div>
 
                     <div style={styles.field}>
@@ -90,6 +101,7 @@ const EditRoom = () => {
                             <option value="Deluxe">Deluxe</option>
                             <option value="Suite">Suite</option>
                         </select>
+                        <FieldError message={fieldErrors.roomType} />
                     </div>
 
                     <div style={styles.field}>
@@ -102,6 +114,7 @@ const EditRoom = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.pricePerNight} />
                     </div>
 
                     <div style={styles.field}>

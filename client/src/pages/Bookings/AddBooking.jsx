@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
+import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { DROPDOWN_LIMIT, STALE_TIME_5M } from "../../config/constants";
+import { validateBookingForm } from "../../utils/formValidation";
 
 const AddBooking = () => {
     const { user } = useAuth();
@@ -18,6 +20,7 @@ const AddBooking = () => {
     });
     const [availability, setAvailability] = useState(null);
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
@@ -37,6 +40,8 @@ const AddBooking = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
+        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setError("");
         setAvailability(null);
     };
 
@@ -60,10 +65,9 @@ const AddBooking = () => {
         e.preventDefault();
         setError("");
 
-        if (new Date(form.checkOut) <= new Date(form.checkIn)) {
-            setError("Check-out date must be after check-in date");
-            return;
-        }
+        const nextErrors = validateBookingForm(form);
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length) return;
 
         setLoading(true);
         try {
@@ -83,7 +87,7 @@ const AddBooking = () => {
 
                 {error && <div style={styles.error}>{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Guest</label>
                         <select name="guest" value={form.guest} onChange={handleChange} style={styles.input} required>
@@ -92,6 +96,7 @@ const AddBooking = () => {
                                 <option key={g._id} value={g._id}>{g.name} — {g.email}</option>
                             ))}
                         </select>
+                        <FieldError message={fieldErrors.guest} />
                     </div>
 
                     <div style={styles.field}>
@@ -104,6 +109,7 @@ const AddBooking = () => {
                                 </option>
                             ))}
                         </select>
+                        <FieldError message={fieldErrors.room} />
                     </div>
 
                     <div style={styles.field}>
@@ -116,6 +122,7 @@ const AddBooking = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.checkIn} />
                     </div>
 
                     <div style={styles.field}>
@@ -128,6 +135,7 @@ const AddBooking = () => {
                             style={styles.input}
                             required
                         />
+                        <FieldError message={fieldErrors.checkOut} />
                     </div>
 
                     <button type="button" onClick={checkAvailability} style={styles.checkBtn}>
