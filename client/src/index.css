@@ -1048,6 +1048,39 @@ body {
   color: #bbb;
 }
 
+.page-error-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.page-error-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+  max-width: 400px;
+  width: 100%;
+}
+
+.page-error-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+
+.page-error-msg {
+  font-size: 14px;
+  color: #888;
+}
+
+.page-error-retry {
+  margin-top: 16px;
+}
+
 /* PAGINATION */
 
 .page-pagination {

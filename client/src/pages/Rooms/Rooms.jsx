@@ -5,27 +5,9 @@ import { useRooms, roomsKeys } from "../../hooks/useRooms";
 import { useScopedPage } from "../../hooks/useScopedPage";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
-
-const LoadingSkeleton = () => (
-  <div className="page-container">
-    <div className="page-header"><div style={{ height: "24px", width: "160px" }} className="dash-skel" /></div>
-    <div className="page-toolbar">
-      <div className="dash-skel" style={{ width: "220px", height: "36px", borderRadius: "6px" }} />
-      <div className="dash-skel" style={{ width: "120px", height: "36px", borderRadius: "6px" }} />
-    </div>
-    <div className="page-skel-table">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="page-skel-row">
-          <div className="page-skel-cell" style={{ width: "15%" }} />
-          <div className="page-skel-cell" style={{ width: "15%" }} />
-          <div className="page-skel-cell" style={{ width: "20%" }} />
-          <div className="page-skel-cell" style={{ width: "15%" }} />
-          <div className="page-skel-cell" style={{ width: "25%" }} />
-        </div>
-      ))}
-    </div>
-  </div>
-);
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const Rooms = () => {
     const [search, setSearch] = useState("");
@@ -35,7 +17,7 @@ const Rooms = () => {
     const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useRooms(currentPage, search, roomType, status, selectedHotelId);
+    const { data, isLoading, isError, error, refetch } = useRooms(currentPage, search, roomType, status, selectedHotelId);
 
     const rooms = data?.rooms || [];
     const totalPages = data?.totalPages || 1;
@@ -50,7 +32,16 @@ const Rooms = () => {
         }
     };
 
-    if (isLoading) return <LoadingSkeleton />;
+    if (isLoading) return (
+        <TableSkeleton
+            rows={5}
+            columns={5}
+            columnWidths={["15%", "15%", "20%", "15%", "25%"]}
+            titleWidth={160}
+            toolbarWidths={["220px", "120px"]}
+        />
+    );
+    if (isError) return <ErrorState error={error} onRetry={() => refetch()} message="Failed to load rooms" />;
 
     return (
         <div className="page-container">
@@ -89,16 +80,11 @@ const Rooms = () => {
             </div>
 
             {rooms.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="4" y="2" width="16" height="20" rx="1" />
-                            <path d="M9 2v4h6V2M9 10h2v2H9zm4 0h2v2h-2zM9 14h2v2H9zm4 0h2v2h-2z" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">No rooms found</div>
-                    <div className="page-empty-hint">Try adjusting your search or filters</div>
-                </div>
+                <EmptyState
+                    variant="room"
+                    title="No rooms found"
+                    hint="Try adjusting your search or filters"
+                />
             ) : (
                 <>
                     <div className="page-table-wrap">

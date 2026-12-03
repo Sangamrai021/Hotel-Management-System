@@ -7,6 +7,9 @@ import { useScopedPage } from "../../hooks/useScopedPage";
 import { usePaymentSummary } from "../../hooks/usePayments";
 import API from "../../api/axios";
 import { PAGE_SIZE } from "../../config/constants";
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const Payments = () => {
     const [activeTab, setActiveTab] = useState("pending");
@@ -21,7 +24,13 @@ const Payments = () => {
 
     const paymentStatus = activeTab === "pending" ? "Pending" : activeTab === "collected" ? "Paid" : undefined;
 
-    const { data: invoicesData, isLoading: invoicesLoading } = useQuery({
+    const {
+        data: invoicesData,
+        isLoading: invoicesLoading,
+        isError: invoicesIsError,
+        error: invoicesError,
+        refetch: refetchInvoices,
+    } = useQuery({
         queryKey: ["invoices", "payments", { paymentStatus, page: currentPage, hotelId: selectedHotelId }],
         queryFn: () => API.get("/invoices", {
             params: { paymentStatus, page: currentPage, limit: PAGE_SIZE, hotelId: selectedHotelId || undefined },
@@ -29,7 +38,13 @@ const Payments = () => {
         placeholderData: keepPreviousData,
     });
 
-    const { data: summary, isLoading: summaryLoading } = usePaymentSummary(selectedHotelId);
+    const {
+        data: summary,
+        isLoading: summaryLoading,
+        isError: summaryIsError,
+        error: summaryError,
+        refetch: refetchSummary,
+    } = usePaymentSummary(selectedHotelId);
 
     const invoices = invoicesData?.invoices || [];
     const totalPages = invoicesData?.totalPages || 1;
@@ -66,26 +81,23 @@ const Payments = () => {
     };
 
     if (loading) return (
-        <div className="page-container">
-            <div className="page-header"><div style={{ height: "24px", width: "200px" }} className="dash-skel" /></div>
-            <div className="dash-kpi-grid">
-                {[1, 2, 3, 4].map((i) => <div key={i} className="dash-skel dash-skel-card" />)}
-            </div>
-            <div className="page-skel-table">
-                {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="page-skel-row">
-                        <div className="page-skel-cell" style={{ width: "16%" }} />
-                        <div className="page-skel-cell" style={{ width: "12%" }} />
-                        <div className="page-skel-cell" style={{ width: "12%" }} />
-                        <div className="page-skel-cell" style={{ width: "16%" }} />
-                        <div className="page-skel-cell" style={{ width: "10%" }} />
-                        <div className="page-skel-cell" style={{ width: "14%" }} />
-                        <div className="page-skel-cell" style={{ width: "10%" }} />
-                        <div className="page-skel-cell" style={{ width: "10%" }} />
-                    </div>
-                ))}
-            </div>
-        </div>
+        <TableSkeleton
+            rows={4}
+            columns={8}
+            columnWidths={["16%", "12%", "12%", "16%", "10%", "14%", "10%", "10%"]}
+            titleWidth={200}
+            cardCount={4}
+        />
+    );
+    if (invoicesIsError || summaryIsError) return (
+        <ErrorState
+            error={invoicesIsError ? invoicesError : summaryError}
+            onRetry={() => {
+                if (invoicesIsError) refetchInvoices();
+                if (summaryIsError) refetchSummary();
+            }}
+            message="Failed to load payments"
+        />
     );
 
     return (
@@ -146,21 +158,11 @@ const Payments = () => {
 
             {/* Table */}
             {invoices.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 12V7H5a2 2 0 010-4h14v4" />
-                            <path d="M3 5v14a2 2 0 002 2h16v-5" />
-                            <path d="M18 12a2 2 0 000 4h4v-4z" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">
-                        {activeTab === "pending" ? "No pending payments" : "No payments found"}
-                    </div>
-                    <div className="page-empty-hint">
-                        {activeTab === "pending" ? "All invoices are paid!" : "Payments appear here once collected"}
-                    </div>
-                </div>
+                <EmptyState
+                    variant="payment"
+                    title={activeTab === "pending" ? "No pending payments" : "No payments found"}
+                    hint={activeTab === "pending" ? "All invoices are paid!" : "Payments appear here once collected"}
+                />
             ) : (
                 <>
                     <table className="table-hover" style={styles.table}>

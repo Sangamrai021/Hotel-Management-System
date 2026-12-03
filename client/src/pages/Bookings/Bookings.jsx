@@ -5,6 +5,9 @@ import { useBookings, bookingsKeys } from "../../hooks/useBookings";
 import { useScopedPage } from "../../hooks/useScopedPage";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const getStatusColor = (status) => {
     switch (status) {
@@ -16,37 +19,13 @@ const getStatusColor = (status) => {
     }
 };
 
-const LoadingSkeleton = () => (
-  <div className="page-container">
-    <div className="page-header"><div style={{ height: "24px", width: "160px" }} className="dash-skel" /></div>
-    <div className="page-toolbar">
-      <div className="dash-skel" style={{ width: "180px", height: "36px", borderRadius: "6px" }} />
-      <div className="dash-skel" style={{ width: "120px", height: "36px", borderRadius: "6px" }} />
-    </div>
-    <div className="page-skel-table">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="page-skel-row">
-          <div className="page-skel-cell" style={{ width: "14%" }} />
-          <div className="page-skel-cell" style={{ width: "10%" }} />
-          <div className="page-skel-cell" style={{ width: "12%" }} />
-          <div className="page-skel-cell" style={{ width: "12%" }} />
-          <div className="page-skel-cell" style={{ width: "6%" }} />
-          <div className="page-skel-cell" style={{ width: "14%" }} />
-          <div className="page-skel-cell" style={{ width: "10%" }} />
-          <div className="page-skel-cell" style={{ width: "18%" }} />
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
 const Bookings = () => {
     const [status, setStatus] = useState("");
     const { selectedHotelId } = useHotelContext();
     const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useBookings(currentPage, status, selectedHotelId);
+    const { data, isLoading, isError, error, refetch } = useBookings(currentPage, status, selectedHotelId);
 
     const bookings = data?.bookings || [];
     const totalPages = data?.totalPages || 1;
@@ -74,7 +53,16 @@ const Bookings = () => {
         navigate(`/invoices/${bookingId}`);
     };
 
-    if (isLoading) return <LoadingSkeleton />;
+    if (isLoading) return (
+        <TableSkeleton
+            rows={5}
+            columns={8}
+            columnWidths={["14%", "10%", "12%", "12%", "6%", "14%", "10%", "18%"]}
+            titleWidth={160}
+            toolbarWidths={["180px", "120px"]}
+        />
+    );
+    if (isError) return <ErrorState error={error} onRetry={() => refetch()} message="Failed to load bookings" />;
 
     return (
         <div className="page-container">
@@ -101,18 +89,11 @@ const Bookings = () => {
             </div>
 
             {bookings.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" />
-                            <line x1="8" y1="2" x2="8" y2="6" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">No bookings found</div>
-                    <div className="page-empty-hint">Create a new booking to get started</div>
-                </div>
+                <EmptyState
+                    variant="booking"
+                    title="No bookings found"
+                    hint="Create a new booking to get started"
+                />
             ) : (
                 <>
                     <div className="page-table-wrap">

@@ -4,6 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useHotels, hotelsKeys } from "../../hooks/useHotels";
 import API from "../../api/axios";
 import { DEFAULT_PAGE } from "../../config/constants";
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const Hotels = () => {
     const [search, setSearch] = useState("");
@@ -12,7 +15,7 @@ const Hotels = () => {
     const [deleteError, setDeleteError] = useState("");
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useHotels(currentPage, search);
+    const { data, isLoading, isError, error, refetch } = useHotels(currentPage, search);
 
     const hotels = data?.hotels || [];
     const totalPages = data?.totalPages || 1;
@@ -29,25 +32,15 @@ const Hotels = () => {
     };
 
     if (isLoading) return (
-        <div className="page-container">
-            <div className="page-header"><div style={{ height: "24px", width: "200px" }} className="dash-skel" /></div>
-            <div className="page-toolbar"><div className="dash-skel" style={{ width: "320px", height: "36px", borderRadius: "6px" }} /></div>
-            <div className="page-skel-table">
-                {[1, 2, 3].map((i) => (
-                    <div key={i} className="page-skel-row">
-                        <div className="page-skel-cell" style={{ width: "5%" }} />
-                        <div className="page-skel-cell" style={{ width: "20%" }} />
-                        <div className="page-skel-cell" style={{ width: "12%" }} />
-                        <div className="page-skel-cell" style={{ width: "14%" }} />
-                        <div className="page-skel-cell" style={{ width: "20%" }} />
-                        <div className="page-skel-cell" style={{ width: "8%" }} />
-                        <div className="page-skel-cell" style={{ width: "8%" }} />
-                        <div className="page-skel-cell" style={{ width: "12%" }} />
-                    </div>
-                ))}
-            </div>
-        </div>
+        <TableSkeleton
+            rows={3}
+            columns={8}
+            columnWidths={["5%", "20%", "12%", "14%", "20%", "8%", "8%", "12%"]}
+            titleWidth={200}
+            toolbarWidths={["320px"]}
+        />
     );
+    if (isError) return <ErrorState error={error} onRetry={() => refetch()} message="Failed to load hotels" />;
 
     return (
         <div className="page-container">
@@ -77,16 +70,11 @@ const Hotels = () => {
             </div>
 
             {hotels.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="4" y="2" width="16" height="20" rx="1" />
-                            <path d="M9 2v4h6V2M9 10h2v2H9zm4 0h2v2h-2zM9 14h2v2H9zm4 0h2v2h-2z" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">No hotels found</div>
-                    <div className="page-empty-hint">Add a new hotel to get started</div>
-                </div>
+                <EmptyState
+                    variant="hotel"
+                    title="No hotels found"
+                    hint="Add a new hotel to get started"
+                />
             ) : (
                 <>
                     <div className="page-table-wrap">

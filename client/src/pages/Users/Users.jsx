@@ -4,6 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUsers, usersKeys } from "../../hooks/useUsers";
 import API from "../../api/axios";
 import { DEFAULT_PAGE } from "../../config/constants";
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const getRoleBadgeStyle = (role) => {
     const colors = {
@@ -15,25 +18,6 @@ const getRoleBadgeStyle = (role) => {
     return colors[role] || { bg: "#f0f0f0", color: "#333" };
 };
 
-const LoadingSkeleton = () => (
-  <div className="page-container">
-    <div className="page-header"><div style={{ height: "24px", width: "200px" }} className="dash-skel" /></div>
-    <div className="page-toolbar"><div className="dash-skel" style={{ width: "300px", height: "36px", borderRadius: "6px" }} /></div>
-    <div className="page-skel-table">
-      {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="page-skel-row">
-          <div className="page-skel-cell" style={{ width: "5%" }} />
-          <div className="page-skel-cell" style={{ width: "25%" }} />
-          <div className="page-skel-cell" style={{ width: "14%" }} />
-          <div className="page-skel-cell" style={{ width: "18%" }} />
-          <div className="page-skel-cell" style={{ width: "10%" }} />
-          <div className="page-skel-cell" style={{ width: "25%" }} />
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
 const Users = () => {
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
@@ -41,7 +25,7 @@ const Users = () => {
     const [deleteModal, setDeleteModal] = useState({ show: false, user: null });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useUsers(currentPage, search, roleFilter);
+    const { data, isLoading, isError, error, refetch } = useUsers(currentPage, search, roleFilter);
 
     const users = data?.users || [];
     const totalPages = data?.totalPages || 1;
@@ -65,7 +49,16 @@ const Users = () => {
         }
     };
 
-    if (isLoading) return <LoadingSkeleton />;
+    if (isLoading) return (
+        <TableSkeleton
+            rows={4}
+            columns={6}
+            columnWidths={["5%", "25%", "14%", "18%", "10%", "25%"]}
+            titleWidth={200}
+            toolbarWidths={["300px"]}
+        />
+    );
+    if (isError) return <ErrorState error={error} onRetry={() => refetch()} message="Failed to load users" />;
 
     return (
         <div className="page-container">
@@ -100,16 +93,11 @@ const Users = () => {
             </div>
 
             {users.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">No users found</div>
-                    <div className="page-empty-hint">Try adjusting your search or filters</div>
-                </div>
+                <EmptyState
+                    variant="user"
+                    title="No users found"
+                    hint="Try adjusting your search or filters"
+                />
             ) : (
                 <>
                     <div className="page-table-wrap">

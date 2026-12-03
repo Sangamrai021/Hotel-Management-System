@@ -3,39 +3,30 @@ import { useNavigate } from "react-router-dom";
 import { useInvoices } from "../../hooks/useInvoices";
 import { useScopedPage } from "../../hooks/useScopedPage";
 import { useHotelContext } from "../../context/HotelScopeContext";
-
-const LoadingSkeleton = () => (
-  <div className="page-container">
-    <div className="page-header"><div style={{ height: "24px", width: "140px" }} className="dash-skel" /></div>
-    <div className="page-skel-table" style={{ marginTop: "20px" }}>
-      {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="page-skel-row">
-          <div className="page-skel-cell" style={{ width: "14%" }} />
-          <div className="page-skel-cell" style={{ width: "12%" }} />
-          <div className="page-skel-cell" style={{ width: "12%" }} />
-          <div className="page-skel-cell" style={{ width: "12%" }} />
-          <div className="page-skel-cell" style={{ width: "12%" }} />
-          <div className="page-skel-cell" style={{ width: "6%" }} />
-          <div className="page-skel-cell" style={{ width: "14%" }} />
-          <div className="page-skel-cell" style={{ width: "14%" }} />
-          <div className="page-skel-cell" style={{ width: "10%" }} />
-        </div>
-      ))}
-    </div>
-  </div>
-);
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const Invoices = () => {
     const [search, setSearch] = useState("");
     const { selectedHotelId } = useHotelContext();
     const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
-    const { data, isLoading } = useInvoices(currentPage, search, selectedHotelId);
+    const { data, isLoading, isError, error, refetch } = useInvoices(currentPage, search, selectedHotelId);
 
     const invoices = data?.invoices || [];
     const totalPages = data?.totalPages || 1;
 
-    if (isLoading) return <LoadingSkeleton />;
+    if (isLoading) return (
+        <TableSkeleton
+            rows={4}
+            columns={9}
+            columnWidths={["14%", "12%", "12%", "12%", "12%", "6%", "14%", "14%", "10%"]}
+            titleWidth={140}
+            toolbarWidths={["240px"]}
+        />
+    );
+    if (isError) return <ErrorState error={error} onRetry={() => refetch()} message="Failed to load invoices" />;
 
     return (
         <div className="page-container">
@@ -60,19 +51,11 @@ const Invoices = () => {
             </div>
 
             {invoices.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                            <line x1="16" y1="13" x2="8" y2="13" />
-                            <line x1="16" y1="17" x2="8" y2="17" />
-                            <polyline points="10 9 9 9 8 9" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">No invoices found</div>
-                    <div className="page-empty-hint">Generate one from the Bookings page</div>
-                </div>
+                <EmptyState
+                    variant="invoice"
+                    title="No invoices found"
+                    hint="Generate one from the Bookings page"
+                />
             ) : (
                 <>
                     <div className="page-table-wrap">

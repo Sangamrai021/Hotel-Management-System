@@ -5,27 +5,9 @@ import { useGuests, guestsKeys } from "../../hooks/useGuests";
 import { useScopedPage } from "../../hooks/useScopedPage";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
-
-const LoadingSkeleton = () => (
-  <div className="page-container">
-    <div className="page-header"><div style={{ height: "24px", width: "140px" }} className="dash-skel" /></div>
-    <div className="page-toolbar">
-      <div className="dash-skel" style={{ width: "300px", height: "36px", borderRadius: "6px" }} />
-      <div className="dash-skel" style={{ width: "120px", height: "36px", borderRadius: "6px" }} />
-    </div>
-    <div className="page-skel-table">
-      {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="page-skel-row">
-          <div className="page-skel-cell" style={{ width: "22%" }} />
-          <div className="page-skel-cell" style={{ width: "25%" }} />
-          <div className="page-skel-cell" style={{ width: "18%" }} />
-          <div className="page-skel-cell" style={{ width: "15%" }} />
-          <div className="page-skel-cell" style={{ width: "15%" }} />
-        </div>
-      ))}
-    </div>
-  </div>
-);
+import TableSkeleton from "../../components/TableSkeleton";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
 
 const Guests = () => {
     const [search, setSearch] = useState("");
@@ -33,7 +15,7 @@ const Guests = () => {
     const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { data, isLoading } = useGuests(currentPage, search, selectedHotelId);
+    const { data, isLoading, isError, error, refetch } = useGuests(currentPage, search, selectedHotelId);
 
     const guests = data?.guests || [];
     const totalPages = data?.totalPages || 1;
@@ -48,7 +30,16 @@ const Guests = () => {
         }
     };
 
-    if (isLoading) return <LoadingSkeleton />;
+    if (isLoading) return (
+        <TableSkeleton
+            rows={4}
+            columns={5}
+            columnWidths={["22%", "25%", "18%", "15%", "15%"]}
+            titleWidth={140}
+            toolbarWidths={["300px", "120px"]}
+        />
+    );
+    if (isError) return <ErrorState error={error} onRetry={() => refetch()} message="Failed to load guests" />;
 
     return (
         <div className="page-container">
@@ -76,18 +67,11 @@ const Guests = () => {
             </div>
 
             {guests.length === 0 ? (
-                <div className="page-empty">
-                    <div className="page-empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M23 21v-2a4 4 0 00-3-3.87" />
-                            <path d="M16 3.13a4 4 0 010 7.75" />
-                        </svg>
-                    </div>
-                    <div className="page-empty-text">No guests found</div>
-                    <div className="page-empty-hint">Try adjusting your search</div>
-                </div>
+                <EmptyState
+                    variant="guest"
+                    title="No guests found"
+                    hint="Try adjusting your search"
+                />
             ) : (
                 <>
                     <div className="page-table-wrap">
