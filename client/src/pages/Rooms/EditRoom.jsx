@@ -14,7 +14,7 @@ const EditRoom = () => {
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: roomData } = useRoom(id);
+    const { data: roomData, isLoading: roomLoading, isError: roomLoadError, error: roomFetchError } = useRoom(id);
     const [form, setForm] = useState({
         roomNumber: "",
         roomType: "Standard",
@@ -22,18 +22,22 @@ const EditRoom = () => {
         description: "",
         status: "Available",
     });
+    const [loadedRoomId, setLoadedRoomId] = useState(null);
     const [hotelInfo, setHotelInfo] = useState(null);
 
-    if (roomData && !form.roomNumber) {
+    if (roomData && loadedRoomId !== roomData._id) {
+        setLoadedRoomId(roomData._id);
         setForm({
-            roomNumber: roomData.roomNumber,
-            roomType: roomData.roomType,
-            pricePerNight: roomData.pricePerNight,
-            description: roomData.description,
-            status: roomData.status,
+            roomNumber: roomData.roomNumber || "",
+            roomType: roomData.roomType || "Standard",
+            pricePerNight: roomData.pricePerNight ?? "",
+            description: roomData.description || "",
+            status: roomData.status || "Available",
         });
-        setHotelInfo(roomData.hotel);
+        setHotelInfo(roomData.hotel || null);
     }
+
+    const displayError = error || (roomLoadError ? (roomFetchError?.response?.data?.message || "Failed to load room") : "");
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -65,7 +69,7 @@ const EditRoom = () => {
             <div style={styles.card}>
                 <h2 style={styles.title}>Edit Room</h2>
 
-                {error && <div style={styles.error}>{error}</div>}
+                {displayError && <div style={styles.error}>{displayError}</div>}
 
                 {user?.role === "SuperAdmin" && hotelInfo && (
                     <div style={{ ...styles.field, display: "flex", alignItems: "center", gap: "8px", padding: "10px 14px", backgroundColor: "#f8f4ff", borderRadius: "8px", border: "1px solid #e8dfff" }}>
@@ -86,9 +90,11 @@ const EditRoom = () => {
                             name="roomNumber"
                             value={form.roomNumber}
                             onChange={handleChange}
+                            className={fieldErrors.roomNumber ? "input input-error" : "input"}
                             style={styles.input}
                             pattern="^(?=.*[0-9])[a-zA-Z0-9-]+$"
                             title="Room number must contain at least one number"
+                            aria-invalid={Boolean(fieldErrors.roomNumber)}
                             required
                         />
                         <FieldError message={fieldErrors.roomNumber} />
@@ -96,7 +102,14 @@ const EditRoom = () => {
 
                     <div style={styles.field}>
                         <label style={styles.label}>Room Type</label>
-                        <select name="roomType" value={form.roomType} onChange={handleChange} style={styles.input}>
+                        <select
+                            name="roomType"
+                            value={form.roomType}
+                            onChange={handleChange}
+                            className={fieldErrors.roomType ? "select input-error" : "select"}
+                            style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.roomType)}
+                        >
                             <option value="Standard">Standard</option>
                             <option value="Deluxe">Deluxe</option>
                             <option value="Suite">Suite</option>
@@ -111,7 +124,9 @@ const EditRoom = () => {
                             type="number"
                             value={form.pricePerNight}
                             onChange={handleChange}
+                            className={fieldErrors.pricePerNight ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.pricePerNight)}
                             required
                         />
                         <FieldError message={fieldErrors.pricePerNight} />
@@ -136,10 +151,10 @@ const EditRoom = () => {
                     </div>
 
                     <div style={styles.buttons}>
-                        <button type="button" onClick={() => navigate("/rooms")} style={styles.cancelBtn}>
+                        <button type="button" onClick={() => navigate("/rooms")} className="btn btn-cancel" style={styles.cancelBtn}>
                             Cancel
                         </button>
-                        <button type="submit" style={styles.submitBtn} disabled={loading}>
+                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading || roomLoading || !roomData}>
                             {loading ? "Updating..." : "Update Room"}
                         </button>
                     </div>
@@ -158,8 +173,8 @@ const styles = {
     label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333" },
     input: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
     buttons: { display: "flex", gap: "12px", marginTop: "24px" },
-    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
+    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
+    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
 };
 
 export default EditRoom;

@@ -57,9 +57,10 @@ const AddHotel = () => {
                             name="name"
                             value={form.name}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.name ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. Hotel Himalaya"
+                            aria-invalid={Boolean(fieldErrors.name)}
                             required
                         />
                         <FieldError message={fieldErrors.name} />
@@ -71,9 +72,10 @@ const AddHotel = () => {
                             name="address"
                             value={form.address}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.address ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. Thamel, Kathmandu"
+                            aria-invalid={Boolean(fieldErrors.address)}
                             required
                         />
                         <FieldError message={fieldErrors.address} />
@@ -85,9 +87,10 @@ const AddHotel = () => {
                             name="city"
                             value={form.city}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.city ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. Kathmandu"
+                            aria-invalid={Boolean(fieldErrors.city)}
                             required
                         />
                         <FieldError message={fieldErrors.city} />
@@ -99,11 +102,12 @@ const AddHotel = () => {
                             name="phone"
                             value={form.phone}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.phone ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. 9800000000"
                             pattern="^[0-9]{10}$"
                             title="Phone must be exactly 10 digits"
+                            aria-invalid={Boolean(fieldErrors.phone)}
                             required
                         />
                         <FieldError message={fieldErrors.phone} />
@@ -116,9 +120,10 @@ const AddHotel = () => {
                             type="email"
                             value={form.email}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.email ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. info@hotel.com"
+                            aria-invalid={Boolean(fieldErrors.email)}
                             required
                         />
                         <FieldError message={fieldErrors.email} />
@@ -158,8 +163,8 @@ const styles = {
     label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333", fontSize: "14px" },
     input: { width: "100%", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
     buttons: { display: "flex", gap: "12px", marginTop: "28px" },
-    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
+    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
+    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
 };
 
 export default AddHotel;

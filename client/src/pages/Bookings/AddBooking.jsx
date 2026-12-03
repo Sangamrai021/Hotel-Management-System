@@ -40,24 +40,35 @@ const AddBooking = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
-        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setFieldErrors((prev) => ({
+            ...prev,
+            [e.target.name]: "",
+            ...(e.target.name === "checkIn" ? { checkOut: "" } : {}),
+        }));
         setError("");
         setAvailability(null);
     };
 
     const checkAvailability = async () => {
-        if (!form.room || !form.checkIn || !form.checkOut) {
-            alert("Please select room, check-in and check-out dates first");
+        setError("");
+        const allErrors = validateBookingForm(form);
+        const availabilityErrors = {};
+        if (allErrors.room) availabilityErrors.room = allErrors.room;
+        if (allErrors.checkIn) availabilityErrors.checkIn = allErrors.checkIn;
+        if (allErrors.checkOut) availabilityErrors.checkOut = allErrors.checkOut;
+
+        if (Object.keys(availabilityErrors).length) {
+            setFieldErrors((prev) => ({ ...prev, ...availabilityErrors }));
             return;
         }
+
         try {
             const res = await API.get("/bookings/check-availability", {
                 params: { roomId: form.room, checkIn: form.checkIn, checkOut: form.checkOut },
             });
             setAvailability(res.data.available);
-        } catch (error) {
-            console.log(error);
-            alert("Failed to check availability");
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to check availability");
         }
     };
 
@@ -90,7 +101,15 @@ const AddBooking = () => {
                 <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
                         <label style={styles.label}>Guest</label>
-                        <select name="guest" value={form.guest} onChange={handleChange} style={styles.input} required>
+                        <select
+                            name="guest"
+                            value={form.guest}
+                            onChange={handleChange}
+                            className={fieldErrors.guest ? "select input-error" : "select"}
+                            style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.guest)}
+                            required
+                        >
                             <option value="">Select Guest</option>
                             {guests.map((g) => (
                                 <option key={g._id} value={g._id}>{g.name} — {g.email}</option>
@@ -101,7 +120,15 @@ const AddBooking = () => {
 
                     <div style={styles.field}>
                         <label style={styles.label}>Room (Available only)</label>
-                        <select name="room" value={form.room} onChange={handleChange} style={styles.input} required>
+                        <select
+                            name="room"
+                            value={form.room}
+                            onChange={handleChange}
+                            className={fieldErrors.room ? "select input-error" : "select"}
+                            style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.room)}
+                            required
+                        >
                             <option value="">Select Room</option>
                             {rooms.map((r) => (
                                 <option key={r._id} value={r._id}>
@@ -119,7 +146,9 @@ const AddBooking = () => {
                             type="date"
                             value={form.checkIn}
                             onChange={handleChange}
+                            className={fieldErrors.checkIn ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.checkIn)}
                             required
                         />
                         <FieldError message={fieldErrors.checkIn} />
@@ -132,13 +161,15 @@ const AddBooking = () => {
                             type="date"
                             value={form.checkOut}
                             onChange={handleChange}
+                            className={fieldErrors.checkOut ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.checkOut)}
                             required
                         />
                         <FieldError message={fieldErrors.checkOut} />
                     </div>
 
-                    <button type="button" onClick={checkAvailability} style={styles.checkBtn}>
+                    <button type="button" onClick={checkAvailability} className="btn btn-success" style={styles.checkBtn} disabled={loading}>
                         Check Availability
                     </button>
 
@@ -150,10 +181,10 @@ const AddBooking = () => {
                     )}
 
                     <div style={styles.buttons}>
-                        <button type="button" onClick={() => navigate("/bookings")} style={styles.cancelBtn}>
+                        <button type="button" onClick={() => navigate("/bookings")} className="btn btn-cancel" style={styles.cancelBtn}>
                             Cancel
                         </button>
-                        <button type="submit" style={styles.submitBtn} disabled={loading}>
+                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading}>
                             {loading ? "Creating..." : "Create Booking"}
                         </button>
                     </div>
@@ -171,12 +202,12 @@ const styles = {
     field: { marginBottom: "16px" },
     label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333" },
     input: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
-    checkBtn: { width: "100%", padding: "10px", backgroundColor: "#2a9d8f", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px", marginBottom: "12px" },
+    checkBtn: { width: "100%", padding: "10px", backgroundColor: "#2a9d8f", color: "white", border: "none", borderRadius: "6px", fontSize: "15px", marginBottom: "12px" },
     available: { backgroundColor: "#d4edda", color: "#155724", padding: "10px", borderRadius: "6px", marginBottom: "12px", textAlign: "center" },
     notAvailable: { backgroundColor: "#f8d7da", color: "#721c24", padding: "10px", borderRadius: "6px", marginBottom: "12px", textAlign: "center" },
     buttons: { display: "flex", gap: "12px", marginTop: "24px" },
-    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
+    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
+    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
 };
 
 export default AddBooking;

@@ -25,7 +25,11 @@ const AddUser = () => {
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
-        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setFieldErrors((prev) => ({
+            ...prev,
+            [e.target.name]: "",
+            ...(e.target.name === "role" && e.target.value === "SuperAdmin" ? { hotel: "" } : {}),
+        }));
         setError("");
     };
 
@@ -73,11 +77,12 @@ const AddUser = () => {
                             name="name"
                             value={form.name}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.name ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. Ram Sharma"
                             pattern="^[a-zA-Z\s]+$"
                             title="Name can only contain letters and spaces"
+                            aria-invalid={Boolean(fieldErrors.name)}
                             required
                         />
                         <FieldError message={fieldErrors.name} />
@@ -90,9 +95,10 @@ const AddUser = () => {
                             type="email"
                             value={form.email}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.email ? "input input-error" : "input"}
                             style={styles.input}
                             placeholder="e.g. ram@hotel.com"
+                            aria-invalid={Boolean(fieldErrors.email)}
                             required
                         />
                         <FieldError message={fieldErrors.email} />
@@ -106,10 +112,11 @@ const AddUser = () => {
                                 type={showPassword ? "text" : "password"}
                                 value={form.password}
                                 onChange={handleChange}
-                                className="input"
+                                className={fieldErrors.password ? "input input-error" : "input"}
                                 style={{ ...styles.input, paddingRight: "44px" }}
                                 placeholder="Minimum 8 characters"
                                 minLength={8}
+                                aria-invalid={Boolean(fieldErrors.password)}
                                 required
                             />
                             <button
@@ -142,8 +149,9 @@ const AddUser = () => {
                             name="role"
                             value={form.role}
                             onChange={handleChange}
-                            className="select"
+                            className={fieldErrors.role ? "select input-error" : "select"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.role)}
                         >
                             <option value="Manager">Manager</option>
                             <option value="Receptionist">Receptionist</option>
@@ -172,8 +180,9 @@ const AddUser = () => {
                                 name="hotel"
                                 value={form.hotel}
                                 onChange={handleChange}
-                                className="select"
+                                className={fieldErrors.hotel ? "select input-error" : "select"}
                                 style={styles.input}
+                                aria-invalid={Boolean(fieldErrors.hotel)}
                                 required
                             >
                                 <option value="">Select Hotel</option>
@@ -231,8 +240,8 @@ const styles = {
     roleHint: { marginTop: "8px", padding: "8px 12px", backgroundColor: "#f8f9ff", borderRadius: "6px", fontSize: "13px", color: "#666" },
     superAdminNote: { backgroundColor: "#f3e8ff", border: "1px solid #6d6875", borderRadius: "6px", padding: "10px 14px", fontSize: "13px", color: "#6d6875", marginBottom: "18px" },
     buttons: { display: "flex", gap: "12px", marginTop: "28px" },
-    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
+    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
+    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
 };
 
 export default AddUser;

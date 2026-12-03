@@ -12,7 +12,7 @@ const EditHotel = () => {
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: hotelData } = useHotel(id);
+    const { data: hotelData, isLoading: hotelLoading, isError: hotelLoadError, error: hotelFetchError } = useHotel(id);
     const [form, setForm] = useState({
         name: "",
         address: "",
@@ -20,16 +20,20 @@ const EditHotel = () => {
         phone: "",
         email: "",
     });
+    const [loadedHotelId, setLoadedHotelId] = useState(null);
 
-    if (hotelData && !form.name) {
+    if (hotelData && loadedHotelId !== hotelData._id) {
+        setLoadedHotelId(hotelData._id);
         setForm({
-            name: hotelData.name,
-            address: hotelData.address,
-            city: hotelData.city,
-            phone: hotelData.phone,
-            email: hotelData.email,
+            name: hotelData.name || "",
+            address: hotelData.address || "",
+            city: hotelData.city || "",
+            phone: hotelData.phone || "",
+            email: hotelData.email || "",
         });
     }
+
+    const displayError = error || (hotelLoadError ? (hotelFetchError?.response?.data?.message || "Failed to load hotel") : "");
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -62,7 +66,7 @@ const EditHotel = () => {
                 <h2 style={styles.title}>Edit Hotel</h2>
                 <p style={styles.subtitle}>Update hotel details</p>
 
-                {error && <div style={styles.error}>{error}</div>}
+                {displayError && <div style={styles.error}>{displayError}</div>}
 
                 <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
@@ -71,8 +75,9 @@ const EditHotel = () => {
                             name="name"
                             value={form.name}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.name ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.name)}
                             required
                         />
                         <FieldError message={fieldErrors.name} />
@@ -84,8 +89,9 @@ const EditHotel = () => {
                             name="address"
                             value={form.address}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.address ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.address)}
                             required
                         />
                         <FieldError message={fieldErrors.address} />
@@ -97,8 +103,9 @@ const EditHotel = () => {
                             name="city"
                             value={form.city}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.city ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.city)}
                             required
                         />
                         <FieldError message={fieldErrors.city} />
@@ -110,10 +117,11 @@ const EditHotel = () => {
                             name="phone"
                             value={form.phone}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.phone ? "input input-error" : "input"}
                             style={styles.input}
                             pattern="^[0-9]{10}$"
                             title="Phone must be exactly 10 digits"
+                            aria-invalid={Boolean(fieldErrors.phone)}
                             required
                         />
                         <FieldError message={fieldErrors.phone} />
@@ -126,8 +134,9 @@ const EditHotel = () => {
                             type="email"
                             value={form.email}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.email ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.email)}
                             required
                         />
                         <FieldError message={fieldErrors.email} />
@@ -146,7 +155,7 @@ const EditHotel = () => {
                             type="submit"
                             className="btn btn-primary"
                             style={styles.submitBtn}
-                            disabled={loading}
+                            disabled={loading || hotelLoading || !hotelData}
                         >
                             {loading ? "Updating..." : "Update Hotel"}
                         </button>
@@ -167,8 +176,8 @@ const styles = {
     label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333", fontSize: "14px" },
     input: { width: "100%", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
     buttons: { display: "flex", gap: "12px", marginTop: "28px" },
-    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
+    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
+    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
 };
 
 export default EditHotel;

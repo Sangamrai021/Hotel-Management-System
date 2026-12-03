@@ -14,7 +14,7 @@ const EditUser = () => {
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const { data: userData } = useUser(id);
+    const { data: userData, isLoading: userLoading, isError: userLoadError, error: userFetchError } = useUser(id);
     const { data: hotelsData } = useAllHotels();
     const hotels = hotelsData?.hotels || [];
 
@@ -27,25 +27,33 @@ const EditUser = () => {
         phone: "",
         isActive: true,
     });
+    const [loadedUserId, setLoadedUserId] = useState(null);
 
-    if (userData && !form.name) {
+    if (userData && loadedUserId !== userData._id) {
+        setLoadedUserId(userData._id);
         setForm({
-            name: userData.name,
-            email: userData.email,
+            name: userData.name || "",
+            email: userData.email || "",
             password: "",
-            role: userData.role,
+            role: userData.role || "",
             hotel: userData.hotel?._id || "",
             phone: userData.phone || "",
             isActive: userData.isActive,
         });
     }
 
+    const displayError = error || (userLoadError ? (userFetchError?.response?.data?.message || "Failed to load user") : "");
+
     const handleChange = (e) => {
         const value = e.target.type === "checkbox"
             ? e.target.checked
             : e.target.value;
         setForm({ ...form, [e.target.name]: value });
-        setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+        setFieldErrors((prev) => ({
+            ...prev,
+            [e.target.name]: "",
+            ...(e.target.name === "role" && value === "SuperAdmin" ? { hotel: "" } : {}),
+        }));
         setError("");
     };
 
@@ -87,7 +95,7 @@ const EditUser = () => {
                 <h2 style={styles.title}>Edit User</h2>
                 <p style={styles.subtitle}>Update staff account details</p>
 
-                {error && <div style={styles.error}>{error}</div>}
+                {displayError && <div style={styles.error}>{displayError}</div>}
 
                 <form onSubmit={handleSubmit} noValidate>
                     <div style={styles.field}>
@@ -96,10 +104,11 @@ const EditUser = () => {
                             name="name"
                             value={form.name}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.name ? "input input-error" : "input"}
                             style={styles.input}
                             pattern="^[a-zA-Z\s]+$"
                             title="Name can only contain letters and spaces"
+                            aria-invalid={Boolean(fieldErrors.name)}
                             required
                         />
                         <FieldError message={fieldErrors.name} />
@@ -112,8 +121,9 @@ const EditUser = () => {
                             type="email"
                             value={form.email}
                             onChange={handleChange}
-                            className="input"
+                            className={fieldErrors.email ? "input input-error" : "input"}
                             style={styles.input}
+                            aria-invalid={Boolean(fieldErrors.email)}
                             required
                         />
                         <FieldError message={fieldErrors.email} />
@@ -130,10 +140,11 @@ const EditUser = () => {
                                 type={showPassword ? "text" : "password"}
                                 value={form.password}
                                 onChange={handleChange}
-                                className="input"
+                                className={fieldErrors.password ? "input input-error" : "input"}
                                 style={{ ...styles.input, paddingRight: "44px" }}
                                 placeholder="Leave blank to keep current password"
                                 minLength={form.password ? 8 : 0}
+                                aria-invalid={Boolean(fieldErrors.password)}
                             />
                             <button
                                 type="button"
@@ -171,8 +182,9 @@ const EditUser = () => {
                                 name="role"
                                 value={form.role}
                                 onChange={handleChange}
-                                className="select"
+                                className={fieldErrors.role ? "select input-error" : "select"}
                                 style={styles.input}
+                                aria-invalid={Boolean(fieldErrors.role)}
                             >
                                 <option value="Manager">Manager</option>
                                 <option value="Receptionist">Receptionist</option>
@@ -199,8 +211,9 @@ const EditUser = () => {
                                 name="hotel"
                                 value={form.hotel}
                                 onChange={handleChange}
-                                className="select"
+                                className={fieldErrors.hotel ? "select input-error" : "select"}
                                 style={styles.input}
+                                aria-invalid={Boolean(fieldErrors.hotel)}
                                 required
                             >
                                 <option value="">Select Hotel</option>
@@ -273,7 +286,7 @@ const EditUser = () => {
                             type="submit"
                             className="btn btn-primary"
                             style={styles.submitBtn}
-                            disabled={loading}
+                            disabled={loading || userLoading || !userData}
                         >
                             {loading ? "Updating..." : "Update User"}
                         </button>
@@ -304,8 +317,8 @@ const styles = {
     statusBadge: { padding: "4px 12px", borderRadius: "20px", fontSize: "13px", fontWeight: "500" },
     statusHint: { fontSize: "12px", color: "#999" },
     buttons: { display: "flex", gap: "12px", marginTop: "28px" },
-    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" },
+    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
+    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
 };
 
 export default EditUser;
