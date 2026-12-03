@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBookings, bookingsKeys } from "../../hooks/useBookings";
+import { roomsKeys } from "../../hooks/useRooms";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import { useScopedPage } from "../../hooks/useScopedPage";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import API from "../../api/axios";
@@ -22,7 +24,7 @@ const getStatusColor = (status) => {
 const Bookings = () => {
     const [status, setStatus] = useState("");
     const { selectedHotelId } = useHotelContext();
-    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
+    const [currentPage, setCurrentPage] = useScopedPage(`${selectedHotelId}:${status}`);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading, isError, error, refetch } = useBookings(currentPage, status, selectedHotelId);
@@ -34,6 +36,8 @@ const Bookings = () => {
         try {
             await API.patch(`/bookings/${id}/status`, { status: newStatus });
             queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
+            queryClient.invalidateQueries({ queryKey: roomsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
             alert(err.response?.data?.message || "Failed to update status");
         }
@@ -44,6 +48,8 @@ const Bookings = () => {
         try {
             await API.delete(`/bookings/${id}`);
             queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
+            queryClient.invalidateQueries({ queryKey: roomsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
             alert(err.response?.data?.message || "Failed to delete booking");
         }

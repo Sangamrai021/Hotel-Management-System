@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
+import { bookingsKeys } from "../../hooks/useBookings";
+import { roomsKeys } from "../../hooks/useRooms";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import FieldError from "../../components/FieldError";
 import API from "../../api/axios";
 import { DROPDOWN_LIMIT, STALE_TIME_5M } from "../../config/constants";
@@ -19,10 +22,12 @@ const AddBooking = () => {
         checkOut: "",
     });
     const [availability, setAvailability] = useState(null);
+    const [checking, setChecking] = useState(false);
     const [error, setError] = useState("");
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const { data: guestsData } = useQuery({
         queryKey: ["guests", "dropdown", { hotelId }],
@@ -51,6 +56,7 @@ const AddBooking = () => {
 
     const checkAvailability = async () => {
         setError("");
+        setAvailability(null);
         const allErrors = validateBookingForm(form);
         const availabilityErrors = {};
         if (allErrors.room) availabilityErrors.room = allErrors.room;
@@ -62,13 +68,19 @@ const AddBooking = () => {
             return;
         }
 
+        setChecking(true);
         try {
             const res = await API.get("/bookings/check-availability", {
                 params: { roomId: form.room, checkIn: form.checkIn, checkOut: form.checkOut },
             });
+            if (typeof res.data?.available !== "boolean") {
+                throw new Error("Invalid availability response");
+            }
             setAvailability(res.data.available);
         } catch (err) {
             setError(err.response?.data?.message || "Failed to check availability");
+        } finally {
+            setChecking(false);
         }
     };
 
@@ -83,6 +95,9 @@ const AddBooking = () => {
         setLoading(true);
         try {
             await API.post("/bookings", form);
+            queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
+            queryClient.invalidateQueries({ queryKey: roomsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
             navigate("/bookings");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to create booking");
@@ -169,8 +184,8 @@ const AddBooking = () => {
                         <FieldError message={fieldErrors.checkOut} />
                     </div>
 
-                    <button type="button" onClick={checkAvailability} className="btn btn-success" style={styles.checkBtn} disabled={loading}>
-                        Check Availability
+                    <button type="button" onClick={checkAvailability} className="btn btn-success" style={styles.checkBtn} disabled={loading || checking}>
+                        {checking ? "Checking..." : "Check Availability"}
                     </button>
 
                     {availability === true && (
@@ -184,7 +199,7 @@ const AddBooking = () => {
                         <button type="button" onClick={() => navigate("/bookings")} className="btn btn-cancel" style={styles.cancelBtn}>
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading}>
+                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading || checking}>
                             {loading ? "Creating..." : "Create Booking"}
                         </button>
                     </div>

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Booking from "../models/Booking.js";
 import Room from "../models/Room.js";
 import Guest from "../models/Guest.js";
@@ -208,6 +209,28 @@ export const checkRoomAvailability = asyncHandler(async (req, res) => {
   if (!roomId || !checkIn || !checkOut)
     return res.status(400).json({ message: "roomId, checkIn and checkOut are required" });
 
-  const available = await isRoomAvailable(roomId, new Date(checkIn), new Date(checkOut));
+  if (!mongoose.Types.ObjectId.isValid(roomId))
+    return res.status(400).json({ message: "Invalid roomId" });
+
+  const roomDoc = await Room.findById(roomId);
+  if (!roomDoc)
+    return res.status(404).json({ message: "Room not found" });
+
+  if (req.user.role !== "SuperAdmin") {
+    if (!req.user.hotel)
+      return res.status(400).json({ message: "No hotel assigned to your account" });
+    if (roomDoc.hotel.toString() !== req.user.hotel.toString())
+      return res.status(403).json({ message: "Access denied" });
+  }
+
+  const checkInDate = new Date(checkIn);
+  const checkOutDate = new Date(checkOut);
+  if (Number.isNaN(checkInDate.getTime()) || Number.isNaN(checkOutDate.getTime()))
+    return res.status(400).json({ message: "Invalid check-in or check-out date" });
+
+  if (checkOutDate <= checkInDate)
+    return res.status(400).json({ message: "Check-out date must be after check-in date" });
+
+  const available = await isRoomAvailable(roomId, checkInDate, checkOutDate);
   res.json({ available });
 });
