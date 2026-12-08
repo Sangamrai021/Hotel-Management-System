@@ -14,8 +14,13 @@ export const fetchInvoices = async (page, search, hotelId) => {
 };
 
 export const fetchInvoiceByBooking = async (bookingId) => {
-    const res = await API.get(`/invoices/booking/${bookingId}`);
-    return res.data;
+    try {
+        const res = await API.get(`/invoices/booking/${bookingId}`);
+        return res.data;
+    } catch (err) {
+        if (err.response?.status === 404) return null;
+        throw err;
+    }
 };
 
 export const useInvoices = (page, search, hotelId) => {

@@ -31,9 +31,10 @@ const InvoiceDetail = () => {
 
     const handleGenerate = async () => {
         setGenerating(true);
+        setError("");
         try {
             await API.post(`/invoices/booking/${bookingId}`);
-            refetch();
+            await refetch();
         } catch (err) {
             setError(err.response?.data?.message || "Failed to generate invoice");
         } finally {
@@ -84,6 +85,7 @@ const InvoiceDetail = () => {
                     <p style={{ fontSize: "14px", color: "#666", marginBottom: "24px" }}>
                         Generate an invoice for this booking
                     </p>
+                    {error && <p style={{ color: "#dc2626", marginBottom: "12px", fontSize: "14px" }}>{error}</p>}
                     {canCollectPayment && (
                         <button
                             onClick={handleGenerate}

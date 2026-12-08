@@ -16,7 +16,6 @@ const guestSchema = new mongoose.Schema(
     email: {
       type: String,
       required: [true, "Email is required"],
-      unique: true,
       lowercase: true,
       trim: true,
       match: [/^[^\s@]+@[^\s@]{4,}\.[^\s@]{2,}$/, "Please enter a valid email address"],
@@ -48,6 +47,8 @@ const guestSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+guestSchema.index({ hotel: 1, email: 1 }, { unique: true });
 
 const Guest = mongoose.model("Guest", guestSchema);
 export default Guest;

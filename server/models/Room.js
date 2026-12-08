@@ -11,7 +11,7 @@ const roomSchema = new mongoose.Schema(
       type: String,
       required: [true, "Room number is required"],
       trim: true,
-      match: [/^[A-Za-z0-9]+$/, "Room number can only contain letters and numbers"],
+      match: [/^(?=.*[0-9])[A-Za-z0-9-]+$/, "Room number must contain at least one number"],
     },
     roomType: {
       type: String,

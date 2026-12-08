@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import { useScopedPage } from "../../hooks/useScopedPage";
@@ -21,6 +21,7 @@ const Payments = () => {
     const { selectedHotelId } = useHotelContext();
     const [currentPage, setCurrentPage] = useScopedPage(`${selectedHotelId}:${activeTab}`);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const paymentStatus = activeTab === "pending" ? "Pending" : activeTab === "collected" ? "Paid" : undefined;
 
@@ -62,6 +63,8 @@ const Payments = () => {
                 transactionId: paymentForm.transactionId || null,
             });
             setPaymentSuccess(res.data);
+            queryClient.invalidateQueries({ queryKey: ["invoices"] });
+            queryClient.invalidateQueries({ queryKey: ["payments", "summary"] });
         } catch (err) {
             alert(err.response?.data?.message || "Failed to collect payment");
         } finally {
@@ -191,7 +194,7 @@ const Payments = () => {
                                     </td>
                                     <td style={styles.td}>
                                         <div style={styles.invoiceNum}>
-                                            INV-{invoice._id.slice(-6).toUpperCase()}
+                                            {invoice.invoiceNumber || `INV-${invoice._id.slice(-6).toUpperCase()}`}
                                         </div>
                                         <div style={styles.invoiceDate}>
                                             {new Date(invoice.invoiceDate).toLocaleDateString()}
