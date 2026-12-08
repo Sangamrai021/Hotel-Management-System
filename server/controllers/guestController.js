@@ -90,7 +90,7 @@ export const updateGuest = asyncHandler(async (req, res) => {
     guest.hotel.toString() !== req.user.hotel.toString())
     return res.status(403).json({ message: "Access denied" });
 
-  const { name, email, phone, idNumber } = req.body;
+  const { name, email, phone, address, idProof, idNumber } = req.body;
 
   if (name && !/^[a-zA-Z\s]+$/.test(name))
     return res.status(400).json({ message: "Name can only contain letters and spaces" });
@@ -110,9 +110,17 @@ export const updateGuest = asyncHandler(async (req, res) => {
       return res.status(400).json({ message: "Email already in use by another guest" });
   }
 
+  const updates = {};
+  if (name !== undefined) updates.name = name;
+  if (email !== undefined) updates.email = email;
+  if (phone !== undefined) updates.phone = phone;
+  if (address !== undefined) updates.address = address;
+  if (idProof !== undefined) updates.idProof = idProof;
+  if (idNumber !== undefined) updates.idNumber = idNumber;
+
   const updated = await Guest.findByIdAndUpdate(
     req.params.id,
-    req.body,
+    updates,
     { new: true, runValidators: true }
   ).populate("hotel", "name city");
 

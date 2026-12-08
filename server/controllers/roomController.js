@@ -78,7 +78,7 @@ export const updateRoom = asyncHandler(async (req, res) => {
     room.hotel.toString() !== req.user.hotel.toString())
     return res.status(403).json({ message: "Access denied" });
 
-  const { roomNumber } = req.body;
+  const { roomNumber, roomType, pricePerNight, description } = req.body;
 
   if (roomNumber && !/^(?=.*[0-9])[a-zA-Z0-9-]+$/.test(roomNumber))
     return res.status(400).json({ message: "Room number must contain at least one number" });
@@ -89,9 +89,15 @@ export const updateRoom = asyncHandler(async (req, res) => {
       return res.status(400).json({ message: "Room number already exists in this hotel" });
   }
 
+  const updates = {};
+  if (roomNumber !== undefined) updates.roomNumber = roomNumber;
+  if (roomType !== undefined) updates.roomType = roomType;
+  if (pricePerNight !== undefined) updates.pricePerNight = pricePerNight;
+  if (description !== undefined) updates.description = description;
+
   const updated = await Room.findByIdAndUpdate(
     req.params.id,
-    req.body,
+    updates,
     { new: true, runValidators: true }
   ).populate("hotel", "name city");
 

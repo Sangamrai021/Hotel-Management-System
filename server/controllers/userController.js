@@ -75,12 +75,12 @@ export const updateUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) return res.status(404).json({ message: "User not found" });
 
-  const { email, password, role, hotel } = req.body;
+  const { name, email, password, role, hotel, phone, isActive } = req.body;
 
   if (user.role === "SuperAdmin" && role && role !== "SuperAdmin")
     return res.status(403).json({ message: "Cannot change role of a Super Admin" });
 
-  if (user.role === "SuperAdmin" && req.body.isActive === false)
+  if (user.role === "SuperAdmin" && isActive === false)
     return res.status(403).json({ message: "Super Admin accounts cannot be deactivated" });
 
   if (email && email !== user.email) {
@@ -89,19 +89,27 @@ export const updateUser = asyncHandler(async (req, res) => {
       return res.status(400).json({ message: "Email already in use by another user" });
   }
 
+  const finalRole = role ?? user.role;
+  const finalHotel = finalRole === "SuperAdmin" ? null : (hotel !== undefined ? hotel : user.hotel);
+  if (finalRole !== "SuperAdmin" && !finalHotel)
+    return res.status(400).json({ message: "Hotel assignment is required for this role" });
+
+  const updates = {};
+  if (name !== undefined) updates.name = name;
+  if (email !== undefined) updates.email = email;
+  if (role !== undefined) updates.role = role;
+  if (phone !== undefined) updates.phone = phone;
+  if (isActive !== undefined) updates.isActive = isActive;
+  updates.hotel = finalHotel;
+
   // Hash new password if provided
   if (password) {
     if (password.length < PASSWORD_MIN_LENGTH)
       return res.status(400).json({ message: "Password must be at least 8 characters" });
-    req.body.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
-  } else {
-    delete req.body.password;
+    updates.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
   }
 
-  // SuperAdmin has no hotel
-  if (role === "SuperAdmin") req.body.hotel = null;
-
-  const updated = await User.findByIdAndUpdate(req.params.id, req.body, {
+  const updated = await User.findByIdAndUpdate(req.params.id, updates, {
     new: true,
     runValidators: true,
   })
