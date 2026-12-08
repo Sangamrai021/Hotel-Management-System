@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import Booking from "../models/Booking.js";
 import Room from "../models/Room.js";
 import Guest from "../models/Guest.js";
+import Invoice from "../models/Invoice.js";
+import Payment from "../models/Payment.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 
@@ -217,6 +219,14 @@ export const deleteBooking = asyncHandler(async (req, res) => {
 
   if (booking.status === "CheckedIn")
     return res.status(400).json({ message: "Cannot delete an active check-in" });
+
+  const hasInvoice = await Invoice.exists({ booking: booking._id });
+  if (hasInvoice)
+    return res.status(400).json({ message: "Cannot delete booking with an existing invoice" });
+
+  const hasPayment = await Payment.exists({ booking: booking._id });
+  if (hasPayment)
+    return res.status(400).json({ message: "Cannot delete booking with an existing payment" });
 
   await booking.deleteOne();
 

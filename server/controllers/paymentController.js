@@ -34,6 +34,9 @@ export const collectPayment = asyncHandler(async (req, res) => {
   if (!booking)
     return res.status(404).json({ message: "Booking not found" });
 
+  if (booking.status === "Cancelled")
+    return res.status(400).json({ message: "Cannot collect payment for a cancelled booking" });
+
   const previousStatus = invoice.paymentStatus;
 
   // Atomically claim the invoice so only one collection can succeed

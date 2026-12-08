@@ -36,7 +36,7 @@ const AddBooking = () => {
     });
     const { data: roomsData } = useQuery({
         queryKey: ["rooms", "dropdown", { hotelId }],
-        queryFn: () => API.get("/rooms", { params: { status: "Available", limit: DROPDOWN_LIMIT, hotelId } }).then(r => r.data),
+        queryFn: () => API.get("/rooms", { params: { limit: DROPDOWN_LIMIT, hotelId } }).then(r => r.data),
         staleTime: STALE_TIME_5M,
     });
 
@@ -138,7 +138,7 @@ const AddBooking = () => {
                     </div>
 
                     <div style={styles.field}>
-                        <label style={styles.label}>Room (Available only)</label>
+                        <label style={styles.label}>Room</label>
                         <select
                             name="room"
                             value={form.room}
