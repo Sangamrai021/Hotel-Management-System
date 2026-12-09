@@ -87,10 +87,10 @@ const buildRoomsForHotel = (hotelIndex) => {
   const base = (hotelIndex + 1) * 100;
   const priceOffset = hotelIndex * 300;
   return [
-    { roomNumber: String(base + 1), roomType: "Standard", pricePerNight: 3500 - priceOffset },
-    { roomNumber: String(base + 2), roomType: "Deluxe", pricePerNight: 5500 - priceOffset },
-    { roomNumber: String(base + 3), roomType: "Suite", pricePerNight: 9000 - priceOffset },
-    { roomNumber: String(base + 4), roomType: "Standard", pricePerNight: 3800 - priceOffset },
+    { roomNumber: String(base + 1), roomType: "Standard", pricePerNight: Math.max(1, 3500 - priceOffset) },
+    { roomNumber: String(base + 2), roomType: "Deluxe", pricePerNight: Math.max(1, 5500 - priceOffset) },
+    { roomNumber: String(base + 3), roomType: "Suite", pricePerNight: Math.max(1, 9000 - priceOffset) },
+    { roomNumber: String(base + 4), roomType: "Standard", pricePerNight: Math.max(1, 3800 - priceOffset) },
   ];
 };
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../api/axios";
 import { PASSWORD_MIN_LENGTH } from "../../config/constants";
@@ -6,7 +6,7 @@ import { PASSWORD_MIN_LENGTH } from "../../config/constants";
 const Profile = () => {
     const { user, login, token } = useAuth();
     const [activeTab, setActiveTab] = useState("profile");
-    const [form, setForm] = useState({ name: "", phone: "" });
+    const [formEdits, setFormEdits] = useState(null);
     const [passwordForm, setPasswordForm] = useState({
         currentPassword: "",
         newPassword: "",
@@ -21,11 +21,7 @@ const Profile = () => {
     const [showNewPass, setShowNewPass] = useState(false);
     const [showConfirmPass, setShowConfirmPass] = useState(false);
 
-    useEffect(() => {
-        if (user) {
-            setForm({ name: user.name || "", phone: user.phone || "" });
-        }
-    }, [user]);
+    const form = formEdits ?? { name: user?.name || "", phone: user?.phone || "" };
 
     const getRoleBadgeColor = () => {
         switch (user?.role) {
@@ -59,6 +55,7 @@ const Profile = () => {
             const res = await API.put("/auth/profile", form);
             // Update stored user data
             login(token, { ...user, name: res.data.name, phone: res.data.phone });
+            setFormEdits(null);
             setProfileSuccess("Profile updated successfully!");
         } catch (err) {
             setProfileError(err.response?.data?.message || "Failed to update profile");
@@ -184,7 +181,7 @@ const Profile = () => {
                                     <label style={styles.label}>Full Name *</label>
                                     <input
                                         value={form.name}
-                                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                        onChange={(e) => setFormEdits({ ...form, name: e.target.value })}
                                     className="input"
                                     style={styles.input}
                                     pattern="^[a-zA-Z\s]+$"
@@ -208,7 +205,7 @@ const Profile = () => {
                                     <label style={styles.label}>Phone Number</label>
                                     <input
                                         value={form.phone}
-                                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                                        onChange={(e) => setFormEdits({ ...form, phone: e.target.value })}
                                         className="input"
                                         style={styles.input}
                                         placeholder="e.g. 9800000000"

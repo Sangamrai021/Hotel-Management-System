@@ -3,14 +3,18 @@ import Room from "../models/Room.js";
 import Guest from "../models/Guest.js";
 import Booking from "../models/Booking.js";
 import Invoice from "../models/Invoice.js";
+import Payment from "../models/Payment.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 
 export const getDashboardStats = asyncHandler(async (req, res) => {
   // SuperAdmin sees all or filtered by hotelId
   // Others see only their hotel
   const hotelId = req.user.role === "SuperAdmin"
-    ? req.query.hotelId || null
+    ? (req.query.hotelId || null)
     : req.user.hotel;
+
+  if (req.user.role === "SuperAdmin" && hotelId && !mongoose.Types.ObjectId.isValid(hotelId))
+    return res.status(400).json({ message: "Invalid hotelId" });
 
   const hotelObjectId = hotelId && mongoose.Types.ObjectId.isValid(hotelId)
     ? new mongoose.Types.ObjectId(hotelId)
@@ -36,9 +40,9 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
-  const revenueResult = await Invoice.aggregate([
-    { $match: { ...filter, invoiceDate: { $gte: monthStart }, paymentStatus: "Paid" } },
-    { $group: { _id: null, total: { $sum: "$totalAmount" } } },
+  const revenueResult = await Payment.aggregate([
+    { $match: { ...filter, status: "Paid", paidAt: { $gte: monthStart } } },
+    { $group: { _id: null, total: { $sum: "$amount" } } },
   ]);
   const revenueThisMonth = revenueResult[0]?.total || 0;
 

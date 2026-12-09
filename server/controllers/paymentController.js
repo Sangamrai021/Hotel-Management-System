@@ -111,8 +111,11 @@ export const getAllPayments = asyncHandler(async (req, res) => {
   const { method, status, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
   const hotelId = req.user.role === "SuperAdmin"
-    ? req.query.hotelId || null
+    ? (req.query.hotelId || null)
     : req.user.hotel;
+
+  if (req.user.role === "SuperAdmin" && hotelId && !mongoose.Types.ObjectId.isValid(hotelId))
+    return res.status(400).json({ message: "Invalid hotelId" });
 
   const filter = {};
   if (hotelId) filter.hotel = hotelId;
@@ -152,8 +155,11 @@ export const getPaymentById = asyncHandler(async (req, res) => {
 
 export const getPaymentSummary = asyncHandler(async (req, res) => {
   const hotelId = req.user.role === "SuperAdmin"
-    ? req.query.hotelId || null
+    ? (req.query.hotelId || null)
     : req.user.hotel;
+
+  if (req.user.role === "SuperAdmin" && hotelId && !mongoose.Types.ObjectId.isValid(hotelId))
+    return res.status(400).json({ message: "Invalid hotelId" });
 
   const hotelObjectId = hotelId && mongoose.Types.ObjectId.isValid(hotelId)
     ? new mongoose.Types.ObjectId(hotelId)

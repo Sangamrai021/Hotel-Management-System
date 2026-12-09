@@ -19,10 +19,11 @@ if (process.env.NODE_ENV === "production") {
 try {
   await mongoose.connect(process.env.MONGO_URI);
 
-  // Clear existing users and hotels
+  // Clear existing users and hotels only (other collections may be orphaned; use on clean/non-prod DB)
   await User.deleteMany({});
   await Hotel.deleteMany({});
   console.log("Cleared existing users and hotels");
+  console.warn("Warning: rooms/guests/bookings/invoices/payments were not cleared and may reference removed hotels.");
 
   // Create hotels first
   const hotels = await Hotel.insertMany([
