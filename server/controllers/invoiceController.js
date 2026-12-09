@@ -62,7 +62,7 @@ export const getInvoiceByBooking = asyncHandler(async (req, res) => {
 });
 
 export const getAllInvoices = asyncHandler(async (req, res) => {
-  const { paymentStatus, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
+  const { paymentStatus, search, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
   const hotelId = req.user.role === "SuperAdmin"
     ? req.query.hotelId
@@ -71,6 +71,14 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
   const filter = {};
   if (hotelId) filter.hotel = hotelId;
   if (paymentStatus) filter.paymentStatus = paymentStatus;
+  if (search && search.trim()) {
+    const q = search.trim();
+    filter.$or = [
+      { guestName: { $regex: q, $options: "i" } },
+      { roomNumber: { $regex: q, $options: "i" } },
+      { invoiceNumber: { $regex: q, $options: "i" } },
+    ];
+  }
 
   const total = await Invoice.countDocuments(filter);
   const totalPages = Math.ceil(total / limit);
