@@ -12,7 +12,7 @@ import ErrorState from "../../components/ErrorState";
 const Guests = () => {
     const [search, setSearch] = useState("");
     const { selectedHotelId } = useHotelContext();
-    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
+    const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, search });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading, isError, error, refetch } = useGuests(currentPage, search, selectedHotelId);

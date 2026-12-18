@@ -10,7 +10,7 @@ import ErrorState from "../../components/ErrorState";
 const Invoices = () => {
     const [search, setSearch] = useState("");
     const { selectedHotelId } = useHotelContext();
-    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
+    const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, search });
     const navigate = useNavigate();
     const { data, isLoading, isError, error, refetch } = useInvoices(currentPage, search, selectedHotelId);
 

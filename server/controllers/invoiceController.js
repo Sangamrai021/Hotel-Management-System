@@ -3,6 +3,7 @@ import Booking from "../models/Booking.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 import { nextInvoiceNumber } from "../utils/invoiceNumber.js";
+import { resolveHotelId } from "../utils/scope.js";
 
 export const generateInvoice = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.bookingId)
@@ -64,9 +65,7 @@ export const getInvoiceByBooking = asyncHandler(async (req, res) => {
 export const getAllInvoices = asyncHandler(async (req, res) => {
   const { paymentStatus, search, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
-  const hotelId = req.user.role === "SuperAdmin"
-    ? req.query.hotelId
-    : req.user.hotel;
+  const hotelId = resolveHotelId(req);
 
   const filter = {};
   if (hotelId) filter.hotel = hotelId;

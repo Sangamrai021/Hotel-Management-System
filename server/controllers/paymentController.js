@@ -4,9 +4,13 @@ import Invoice from "../models/Invoice.js";
 import Booking from "../models/Booking.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
+import { resolveHotelId } from "../utils/scope.js";
 
 export const collectPayment = asyncHandler(async (req, res) => {
   const { invoiceId, method, transactionId } = req.body;
+
+  if (!invoiceId || !mongoose.Types.ObjectId.isValid(invoiceId))
+    return res.status(400).json({ message: "invoiceId is required and must be a valid ID" });
 
   // Validate method
   if (!["Cash", "Khalti", "eSewa"].includes(method))
@@ -110,12 +114,7 @@ export const collectPayment = asyncHandler(async (req, res) => {
 export const getAllPayments = asyncHandler(async (req, res) => {
   const { method, status, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
-  const hotelId = req.user.role === "SuperAdmin"
-    ? (req.query.hotelId || null)
-    : req.user.hotel;
-
-  if (req.user.role === "SuperAdmin" && hotelId && !mongoose.Types.ObjectId.isValid(hotelId))
-    return res.status(400).json({ message: "Invalid hotelId" });
+  const hotelId = resolveHotelId(req);
 
   const filter = {};
   if (hotelId) filter.hotel = hotelId;
@@ -154,12 +153,7 @@ export const getPaymentById = asyncHandler(async (req, res) => {
 });
 
 export const getPaymentSummary = asyncHandler(async (req, res) => {
-  const hotelId = req.user.role === "SuperAdmin"
-    ? (req.query.hotelId || null)
-    : req.user.hotel;
-
-  if (req.user.role === "SuperAdmin" && hotelId && !mongoose.Types.ObjectId.isValid(hotelId))
-    return res.status(400).json({ message: "Invalid hotelId" });
+  const hotelId = resolveHotelId(req);
 
   const hotelObjectId = hotelId && mongoose.Types.ObjectId.isValid(hotelId)
     ? new mongoose.Types.ObjectId(hotelId)

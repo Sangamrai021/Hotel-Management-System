@@ -2,15 +2,15 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useHotels, hotelsKeys } from "../../hooks/useHotels";
+import { useScopedPage } from "../../hooks/useScopedPage";
 import API from "../../api/axios";
-import { DEFAULT_PAGE } from "../../config/constants";
 import TableSkeleton from "../../components/TableSkeleton";
 import EmptyState from "../../components/EmptyState";
 import ErrorState from "../../components/ErrorState";
 
 const Hotels = () => {
     const [search, setSearch] = useState("");
-    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
+    const [currentPage, setCurrentPage] = useScopedPage({ search });
     const [deleteModal, setDeleteModal] = useState({ show: false, hotel: null });
     const [deleteError, setDeleteError] = useState("");
     const navigate = useNavigate();

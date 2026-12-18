@@ -5,16 +5,10 @@ import Booking from "../models/Booking.js";
 import Invoice from "../models/Invoice.js";
 import Payment from "../models/Payment.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { resolveHotelId } from "../utils/scope.js";
 
 export const getDashboardStats = asyncHandler(async (req, res) => {
-  // SuperAdmin sees all or filtered by hotelId
-  // Others see only their hotel
-  const hotelId = req.user.role === "SuperAdmin"
-    ? (req.query.hotelId || null)
-    : req.user.hotel;
-
-  if (req.user.role === "SuperAdmin" && hotelId && !mongoose.Types.ObjectId.isValid(hotelId))
-    return res.status(400).json({ message: "Invalid hotelId" });
+  const hotelId = resolveHotelId(req);
 
   const hotelObjectId = hotelId && mongoose.Types.ObjectId.isValid(hotelId)
     ? new mongoose.Types.ObjectId(hotelId)

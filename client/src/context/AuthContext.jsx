@@ -1,8 +1,13 @@
 import { createContext, useContext, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 const AuthContext = createContext();
 
+const resetHotelScope = () => window.dispatchEvent(new Event("auth:scope-reset"));
+
 export const AuthProvider = ({ children }) => {
+    const queryClient = useQueryClient();
+
     const getStoredUser = () => {
         try {
             const user = localStorage.getItem("user");
@@ -17,6 +22,8 @@ export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
 
     const login = (newToken, userData) => {
+        queryClient.clear();
+        resetHotelScope();
         localStorage.setItem("token", newToken);
         localStorage.setItem("user", JSON.stringify(userData));
         setToken(newToken);
@@ -25,6 +32,8 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
+        queryClient.clear();
+        resetHotelScope();
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         setToken(null);

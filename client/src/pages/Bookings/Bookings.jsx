@@ -24,7 +24,7 @@ const getStatusColor = (status) => {
 const Bookings = () => {
     const [status, setStatus] = useState("");
     const { selectedHotelId } = useHotelContext();
-    const [currentPage, setCurrentPage] = useScopedPage(`${selectedHotelId}:${status}`);
+    const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, status });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading, isError, error, refetch } = useBookings(currentPage, status, selectedHotelId);

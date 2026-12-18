@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useInvoiceByBooking, invoicesKeys } from "../../hooks/useInvoices";
+import { paymentsKeys } from "../../hooks/usePayments";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import { useQueryClient } from "@tanstack/react-query";
 import API from "../../api/axios";
 
@@ -34,6 +36,8 @@ const InvoiceDetail = () => {
         setError("");
         try {
             await API.post(`/invoices/booking/${bookingId}`);
+            queryClient.invalidateQueries({ queryKey: invoicesKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
             await refetch();
         } catch (err) {
             setError(err.response?.data?.message || "Failed to generate invoice");
@@ -54,7 +58,9 @@ const InvoiceDetail = () => {
                 transactionId: paymentForm.transactionId || null,
             });
             setPaymentModal(false);
-            queryClient.invalidateQueries({ queryKey: invoicesKeys.byBooking(bookingId) });
+            queryClient.invalidateQueries({ queryKey: invoicesKeys.all });
+            queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
             alert(err.response?.data?.message || "Failed to collect payment");
         } finally {

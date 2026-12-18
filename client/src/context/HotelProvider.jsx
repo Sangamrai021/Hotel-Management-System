@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { HotelContext } from "./HotelScopeContext";
 
@@ -31,6 +31,15 @@ export const HotelProvider = ({ children }) => {
         const next = OBJECT_ID_PATTERN.test(hotelId || "") ? hotelId : "";
         persistHotelId(next);
         setStoredHotelId(next);
+    }, []);
+
+    useEffect(() => {
+        const reset = () => {
+            persistHotelId("");
+            setStoredHotelId("");
+        };
+        window.addEventListener("auth:scope-reset", reset);
+        return () => window.removeEventListener("auth:scope-reset", reset);
     }, []);
 
     const selectedHotelId = user?.role === "SuperAdmin" ? storedHotelId : "";

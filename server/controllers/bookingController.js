@@ -6,6 +6,7 @@ import Invoice from "../models/Invoice.js";
 import Payment from "../models/Payment.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
+import { resolveHotelId } from "../utils/scope.js";
 
 const getTodayDateString = () => {
   const now = new Date();
@@ -56,6 +57,11 @@ const isRoomAvailable = async (roomId, checkIn, checkOut, { session = null, excl
 
 export const createBooking = asyncHandler(async (req, res) => {
   const { guest, room, checkIn, checkOut } = req.body;
+
+  if (!guest || !mongoose.Types.ObjectId.isValid(guest))
+    return res.status(400).json({ message: "guest is required and must be a valid ID" });
+  if (!room || !mongoose.Types.ObjectId.isValid(room))
+    return res.status(400).json({ message: "room is required and must be a valid ID" });
 
   const guestDoc = await Guest.findById(guest);
   if (!guestDoc) return res.status(404).json({ message: "Guest not found" });
@@ -130,9 +136,7 @@ export const createBooking = asyncHandler(async (req, res) => {
 export const getAllBookings = asyncHandler(async (req, res) => {
   const { status, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
-  const hotelId = req.user.role === "SuperAdmin"
-    ? req.query.hotelId
-    : req.user.hotel;
+  const hotelId = resolveHotelId(req);
 
   const filter = {};
   if (hotelId) filter.hotel = hotelId;

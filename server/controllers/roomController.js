@@ -2,6 +2,7 @@ import Room from "../models/Room.js";
 import Booking from "../models/Booking.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
+import { resolveHotelId } from "../utils/scope.js";
 
 export const createRoom = asyncHandler(async (req, res) => {
   const { roomNumber, roomType, pricePerNight, description } = req.body;
@@ -35,10 +36,7 @@ export const createRoom = asyncHandler(async (req, res) => {
 export const getAllRooms = asyncHandler(async (req, res) => {
   const { search, roomType, status, page = DEFAULT_PAGE, limit = PAGE_SIZE } = req.query;
 
-  // SuperAdmin can pass hotelId in query, others use their own hotel
-  const hotelId = req.user.role === "SuperAdmin"
-    ? req.query.hotelId
-    : req.user.hotel;
+  const hotelId = resolveHotelId(req);
 
   const filter = {};
   if (hotelId) filter.hotel = hotelId;

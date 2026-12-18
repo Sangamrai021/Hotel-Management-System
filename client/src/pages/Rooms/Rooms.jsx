@@ -14,7 +14,7 @@ const Rooms = () => {
     const [roomType, setRoomType] = useState("");
     const [status, setStatus] = useState("");
     const { selectedHotelId } = useHotelContext();
-    const [currentPage, setCurrentPage] = useScopedPage(selectedHotelId);
+    const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, search, roomType, status });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading, isError, error, refetch } = useRooms(currentPage, search, roomType, status, selectedHotelId);

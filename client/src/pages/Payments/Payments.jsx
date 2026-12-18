@@ -4,7 +4,9 @@ import { useQuery, keepPreviousData, useQueryClient } from "@tanstack/react-quer
 import { useAuth } from "../../context/AuthContext";
 import { useHotelContext } from "../../context/HotelScopeContext";
 import { useScopedPage } from "../../hooks/useScopedPage";
-import { usePaymentSummary } from "../../hooks/usePayments";
+import { paymentsKeys, usePaymentSummary } from "../../hooks/usePayments";
+import { invoicesKeys } from "../../hooks/useInvoices";
+import { dashboardKeys } from "../../hooks/useDashboardStats";
 import API from "../../api/axios";
 import { PAGE_SIZE } from "../../config/constants";
 import TableSkeleton from "../../components/TableSkeleton";
@@ -19,7 +21,7 @@ const Payments = () => {
     const [paymentSuccess, setPaymentSuccess] = useState(null);
     const { user } = useAuth();
     const { selectedHotelId } = useHotelContext();
-    const [currentPage, setCurrentPage] = useScopedPage(`${selectedHotelId}:${activeTab}`);
+    const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, activeTab });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
@@ -63,8 +65,9 @@ const Payments = () => {
                 transactionId: paymentForm.transactionId || null,
             });
             setPaymentSuccess(res.data);
-            queryClient.invalidateQueries({ queryKey: ["invoices"] });
-            queryClient.invalidateQueries({ queryKey: ["payments", "summary"] });
+            queryClient.invalidateQueries({ queryKey: invoicesKeys.all });
+            queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
+            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
             alert(err.response?.data?.message || "Failed to collect payment");
         } finally {

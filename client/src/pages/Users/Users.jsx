@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUsers, usersKeys } from "../../hooks/useUsers";
+import { useScopedPage } from "../../hooks/useScopedPage";
 import API from "../../api/axios";
-import { DEFAULT_PAGE } from "../../config/constants";
 import TableSkeleton from "../../components/TableSkeleton";
 import EmptyState from "../../components/EmptyState";
 import ErrorState from "../../components/ErrorState";
@@ -21,7 +21,7 @@ const getRoleBadgeStyle = (role) => {
 const Users = () => {
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
-    const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
+    const [currentPage, setCurrentPage] = useScopedPage({ search, roleFilter });
     const [deleteModal, setDeleteModal] = useState({ show: false, user: null });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
