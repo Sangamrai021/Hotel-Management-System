@@ -113,7 +113,6 @@ const Payments = () => {
 
     return (
         <div className="page-container">
-            {/* Header */}
             <div className="page-header">
                 <div>
                     <div className="page-header-title">Payment Collection</div>
@@ -148,17 +147,12 @@ const Payments = () => {
             )}
 
             {/* Tabs */}
-            <div style={styles.tabs}>
+            <div className="page-tabs">
                 {["pending", "collected", "all"].map((tab) => (
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        style={{
-                            ...styles.tab,
-                            borderBottom: activeTab === tab ? "3px solid #1a1a2e" : "3px solid transparent",
-                            color: activeTab === tab ? "#1a1a2e" : "#666",
-                            fontWeight: activeTab === tab ? "bold" : "normal",
-                        }}
+                        className={`tab-btn${activeTab === tab ? " tab-btn-active" : ""}`}
                     >
                         {tab === "pending" && `Pending (${summary?.pendingInvoices || 0})`}
                         {tab === "collected" && "Collected"}
@@ -260,23 +254,21 @@ const Payments = () => {
                     </table>
 
                     {/* Pagination */}
-                    <div                     style={styles.pagination}>
+                    <div className="page-pagination">
                         <button
-                                                    onClick={() => setCurrentPage(currentPage - 1)}
+                            onClick={() => setCurrentPage(currentPage - 1)}
                             disabled={currentPage === 1}
-                            className="btn btn-primary"
-                            style={styles.pageBtn}
+                            className="btn btn-primary btn-md"
                         >
                             ← Previous
                         </button>
-                        <span style={styles.pageInfo}>
+                        <span className="page-pagination-info">
                             Page {currentPage} of {totalPages}
                         </span>
                         <button
-                                                    onClick={() => setCurrentPage(currentPage + 1)}
+                            onClick={() => setCurrentPage(currentPage + 1)}
                             disabled={currentPage === totalPages}
-                            className="btn btn-primary"
-                            style={styles.pageBtn}
+                            className="btn btn-primary btn-md"
                         >
                             Next →
                         </button>
@@ -307,21 +299,21 @@ const Payments = () => {
 
             {/* Collect Payment Modal */}
             {paymentModal.show && (
-                <div style={styles.overlay}>
-                    <div style={styles.modal}>
+                <div className="overlay">
+                    <div className="modal-card modal-card-left">
                         {paymentSuccess ? (
                             // Success State
                             <div style={styles.successContainer}>
                                 <div style={styles.successIcon}></div>
-                                <h3 style={styles.successTitle}>Payment Successful!</h3>
-                                <p style={styles.successAmount}>
+                                <h3 className="modal-title">Payment Successful!</h3>
+                                <p className="payment-success-amount">
                                     Rs. {paymentModal.invoice?.totalAmount?.toLocaleString()} collected
                                 </p>
-                                <p style={styles.successMethod}>
+                                <p className="payment-success-meta">
                                     via {paymentSuccess.payment?.method}
                                 </p>
                                 {paymentSuccess.payment?.transactionId && (
-                                    <p style={styles.successTrans}>
+                                    <p className="payment-success-meta">
                                         Trans ID: {paymentSuccess.payment.transactionId}
                                     </p>
                                 )}
@@ -330,16 +322,15 @@ const Payments = () => {
                                         setPaymentModal({ show: false, invoice: null });
                                         setPaymentSuccess(null);
                                     }}
-                                className="btn btn-primary"
-                                style={styles.closeBtn}
-                            >
-                                Close
-                            </button>
+                                    className="btn btn-primary btn-md"
+                                >
+                                    Close
+                                </button>
                             </div>
                         ) : (
                             // Payment Form
                             <>
-                                <h3 style={styles.modalTitle}>Collect Payment</h3>
+                                <h3 className="modal-title">Collect Payment</h3>
 
                                 <div style={styles.modalInfo}>
                                     <div style={styles.modalInfoRow}>
@@ -411,22 +402,20 @@ const Payments = () => {
 
                                 <FieldError message={paymentError} />
 
-                                <div style={styles.modalButtons}>
+                                <div className="modal-actions">
                                     <button
                                         onClick={() => { setPaymentModal({ show: false, invoice: null }); setPaymentError(""); }}
-                                className="btn btn-cancel"
-                                style={styles.cancelBtn}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleCollectPayment}
-                                className="btn btn-success"
-                                style={styles.confirmBtn}
-                                disabled={paymentLoading}
-                            >
-                                {paymentLoading ? "Processing..." : "Confirm Payment"}
-                            </button>
+                                        className="btn btn-cancel btn-md"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleCollectPayment}
+                                        className="btn btn-success btn-md"
+                                        disabled={paymentLoading}
+                                    >
+                                        {paymentLoading ? "Processing..." : "Confirm Payment"}
+                                    </button>
                                 </div>
                             </>
                         )}

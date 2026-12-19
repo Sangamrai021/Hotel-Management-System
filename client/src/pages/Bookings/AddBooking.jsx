@@ -115,21 +115,20 @@ const AddBooking = () => {
     };
 
     return (
-        <div style={styles.container}>
-            <div style={styles.card}>
-                <h2 style={styles.title}>Add Booking</h2>
+        <div className="form-page">
+            <div className="form-card">
+                <h2 className="form-title">Add Booking</h2>
 
-                {error && <div style={styles.error}>{error}</div>}
+                {error && <div className="form-alert-error">{error}</div>}
 
                 <form onSubmit={handleSubmit} noValidate>
-                    <div style={styles.field}>
-                        <label style={styles.label}>Guest</label>
+                    <div className="form-group">
+                        <label className="form-label">Guest</label>
                         <select
                             name="guest"
                             value={form.guest}
                             onChange={handleChange}
                             className={fieldErrors.guest ? "select input-error" : "select"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.guest)}
                             required
                         >
@@ -141,14 +140,13 @@ const AddBooking = () => {
                         <FieldError message={fieldErrors.guest} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Room</label>
+                    <div className="form-group">
+                        <label className="form-label">Room</label>
                         <select
                             name="room"
                             value={form.room}
                             onChange={handleChange}
                             className={fieldErrors.room ? "select input-error" : "select"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.room)}
                             required
                         >
@@ -162,8 +160,8 @@ const AddBooking = () => {
                         <FieldError message={fieldErrors.room} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Check In</label>
+                    <div className="form-group">
+                        <label className="form-label">Check In</label>
                         <input
                             name="checkIn"
                             type="date"
@@ -171,15 +169,14 @@ const AddBooking = () => {
                             value={form.checkIn}
                             onChange={handleChange}
                             className={fieldErrors.checkIn ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.checkIn)}
                             required
                         />
                         <FieldError message={fieldErrors.checkIn} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Check Out</label>
+                    <div className="form-group">
+                        <label className="form-label">Check Out</label>
                         <input
                             name="checkOut"
                             type="date"
@@ -187,34 +184,33 @@ const AddBooking = () => {
                             value={form.checkOut}
                             onChange={handleChange}
                             className={fieldErrors.checkOut ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.checkOut)}
                             required
                         />
                         <FieldError message={fieldErrors.checkOut} />
                     </div>
 
-                    <button type="button" onClick={checkAvailability} className="btn btn-success" style={styles.checkBtn} disabled={loading || checking}>
+                    <button type="button" onClick={checkAvailability} className="btn btn-success btn-full" disabled={loading || checking}>
                         {checking ? "Checking..." : "Check Availability"}
                     </button>
 
                     {availability === true && (
-                        <div style={styles.available}>Room is available for selected dates</div>
+                        <div className="form-availability form-availability-ok">Room is available for selected dates</div>
                     )}
                     {availability === false && (
-                        <div style={styles.notAvailable}>Room is not available for selected dates</div>
+                        <div className="form-availability form-availability-no">Room is not available for selected dates</div>
                     )}
                     {availability !== true && (
-                        <div style={{ marginTop: "8px", color: "#666", fontSize: "13px", textAlign: "center" }}>
+                        <div className="form-hint">
                             Check availability to enable booking.
                         </div>
                     )}
 
-                    <div style={styles.buttons}>
-                        <button type="button" onClick={() => navigate("/bookings")} className="btn btn-cancel" style={styles.cancelBtn}>
+                    <div className="form-actions">
+                        <button type="button" onClick={() => navigate("/bookings")} className="btn btn-cancel btn-md">
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading || checking || availability !== true}>
+                        <button type="submit" className="btn btn-primary btn-md" disabled={loading || checking || availability !== true}>
                             {loading ? "Creating..." : "Create Booking"}
                         </button>
                     </div>
@@ -224,20 +220,5 @@ const AddBooking = () => {
     );
 };
 
-const styles = {
-    container: { display: "flex", justifyContent: "center", padding: "40px 24px" },
-    card: { backgroundColor: "white", padding: "36px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)", width: "100%", maxWidth: "500px" },
-    title: { fontSize: "22px", color: "#1a1a2e", marginBottom: "24px" },
-    error: { backgroundColor: "#ffe0e0", color: "#c0392b", padding: "10px", borderRadius: "6px", marginBottom: "16px" },
-    field: { marginBottom: "16px" },
-    label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333" },
-    input: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
-    checkBtn: { width: "100%", padding: "10px", backgroundColor: "#2a9d8f", color: "white", border: "none", borderRadius: "6px", fontSize: "15px", marginBottom: "12px" },
-    available: { backgroundColor: "#d4edda", color: "#155724", padding: "10px", borderRadius: "6px", marginBottom: "12px", textAlign: "center" },
-    notAvailable: { backgroundColor: "#f8d7da", color: "#721c24", padding: "10px", borderRadius: "6px", marginBottom: "12px", textAlign: "center" },
-    buttons: { display: "flex", gap: "12px", marginTop: "24px" },
-    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
-};
 
 export default AddBooking;

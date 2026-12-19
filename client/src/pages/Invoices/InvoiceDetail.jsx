@@ -99,7 +99,7 @@ const InvoiceDetail = () => {
                     {canCollectPayment && (
                         <button
                             onClick={handleGenerate}
-                            style={styles.generateBtn}
+                            className="btn btn-success btn-md"
                             disabled={generating}
                         >
                             {generating ? "Generating..." : "Generate Invoice"}
@@ -119,7 +119,7 @@ const InvoiceDetail = () => {
                 <div style={styles.actions} className="no-print">
                     <button
                         onClick={() => navigate("/invoices")}
-                        style={styles.backBtn}
+                        className="btn btn-cancel btn-md"
                     >
                         ← Back to Invoices
                     </button>
@@ -134,7 +134,7 @@ const InvoiceDetail = () => {
                         </span>
                         <button
                             onClick={() => window.print()}
-                            style={styles.printBtn}
+                            className="btn btn-primary btn-md"
                         >
                             Print / PDF
                         </button>
@@ -442,13 +442,13 @@ const InvoiceDetail = () => {
                         <div style={styles.modalButtons}>
                             <button
                                 onClick={() => { setPaymentModal(false); setPaymentError(""); }}
-                                style={styles.cancelBtn}
+                                className="btn btn-cancel btn-md"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleCollectPayment}
-                                style={styles.confirmBtn}
+                                className="btn btn-success btn-md"
                                 disabled={paymentLoading}
                             >
                                 {paymentLoading ? "Processing..." : "Confirm Payment"}
