@@ -73,14 +73,14 @@ const EditRoom = () => {
     };
 
     return (
-        <div style={styles.container}>
-            <div style={styles.card}>
-                <h2 style={styles.title}>Edit Room</h2>
+        <div className="form-page">
+            <div className="form-card">
+                <h2 className="form-title">Edit Room</h2>
 
-                {displayError && <div style={styles.error}>{displayError}</div>}
+                {displayError && <div className="form-alert-error">{displayError}</div>}
 
                 {user?.role === "SuperAdmin" && hotelInfo && (
-                    <div style={{ ...styles.field, display: "flex", alignItems: "center", gap: "8px", padding: "10px 14px", backgroundColor: "#f8f4ff", borderRadius: "8px", border: "1px solid #e8dfff" }}>
+                    <div className="form-group form-context-note">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d6875" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <rect x="4" y="2" width="16" height="20" rx="1" />
                             <path d="M9 2v4h6V2M9 10h2v2H9zm4 0h2v2h-2zM9 14h2v2H9zm4 0h2v2h-2z" />
@@ -92,14 +92,13 @@ const EditRoom = () => {
                 )}
 
                 <form onSubmit={handleSubmit} noValidate>
-                    <div style={styles.field}>
-                        <label style={styles.label}>Room Number</label>
+                    <div className="form-group">
+                        <label className="form-label">Room Number</label>
                         <input
                             name="roomNumber"
                             value={form.roomNumber}
                             onChange={handleChange}
                             className={fieldErrors.roomNumber ? "input input-error" : "input"}
-                            style={styles.input}
                             pattern="^(?=.*[0-9])[a-zA-Z0-9-]+$"
                             title="Room number must contain at least one number"
                             aria-invalid={Boolean(fieldErrors.roomNumber)}
@@ -108,14 +107,13 @@ const EditRoom = () => {
                         <FieldError message={fieldErrors.roomNumber} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Room Type</label>
+                    <div className="form-group">
+                        <label className="form-label">Room Type</label>
                         <select
                             name="roomType"
                             value={form.roomType}
                             onChange={handleChange}
                             className={fieldErrors.roomType ? "select input-error" : "select"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.roomType)}
                         >
                             <option value="Standard">Standard</option>
@@ -125,44 +123,43 @@ const EditRoom = () => {
                         <FieldError message={fieldErrors.roomType} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Price Per Night (Rs.)</label>
+                    <div className="form-group">
+                        <label className="form-label">Price Per Night (Rs.)</label>
                         <input
                             name="pricePerNight"
                             type="number"
                             value={form.pricePerNight}
                             onChange={handleChange}
                             className={fieldErrors.pricePerNight ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.pricePerNight)}
                             required
                         />
                         <FieldError message={fieldErrors.pricePerNight} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Description (optional)</label>
+                    <div className="form-group">
+                        <label className="form-label">Description (optional)</label>
                         <textarea
                             name="description"
                             value={form.description}
                             onChange={handleChange}
-                            style={{ ...styles.input, height: "80px", resize: "vertical" }}
+                            className="input" style={{ minHeight: "80px", resize: "vertical" }}
                         />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Status</label>
-                        <select name="status" value={form.status} onChange={handleChange} style={styles.input}>
+                    <div className="form-group">
+                        <label className="form-label">Status</label>
+                        <select name="status" value={form.status} onChange={handleChange} className="input">
                             <option value="Available">Available</option>
                             <option value="Occupied">Occupied</option>
                         </select>
                     </div>
 
-                    <div style={styles.buttons}>
-                        <button type="button" onClick={() => navigate("/rooms")} className="btn btn-cancel" style={styles.cancelBtn}>
+                    <div className="form-actions">
+                        <button type="button" onClick={() => navigate("/rooms")} className="btn btn-cancel btn-md">
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading || roomLoading || !roomData}>
+                        <button type="submit" className="btn btn-primary btn-md" disabled={loading || roomLoading || !roomData}>
                             {loading ? "Updating..." : "Update Room"}
                         </button>
                     </div>
@@ -172,17 +169,5 @@ const EditRoom = () => {
     );
 };
 
-const styles = {
-    container: { display: "flex", justifyContent: "center", padding: "40px 24px" },
-    card: { backgroundColor: "white", padding: "36px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)", width: "100%", maxWidth: "500px" },
-    title: { fontSize: "22px", color: "#1a1a2e", marginBottom: "24px" },
-    error: { backgroundColor: "#ffe0e0", color: "#c0392b", padding: "10px", borderRadius: "6px", marginBottom: "16px" },
-    field: { marginBottom: "16px" },
-    label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333" },
-    input: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
-    buttons: { display: "flex", gap: "12px", marginTop: "24px" },
-    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
-};
 
 export default EditRoom;

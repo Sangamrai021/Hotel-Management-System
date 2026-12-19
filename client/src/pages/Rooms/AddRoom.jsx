@@ -63,15 +63,15 @@ const AddRoom = () => {
     };
 
     return (
-        <div style={styles.container}>
-            <div style={styles.card}>
-                <h2 style={styles.title}>Add Room</h2>
+        <div className="form-page">
+            <div className="form-card">
+                <h2 className="form-title">Add Room</h2>
 
-                {error && <div style={styles.error}>{error}</div>}
+                {error && <div className="form-alert-error">{error}</div>}
 
                 {user?.role === "SuperAdmin" && (
-                    <div style={styles.field}>
-                        <label style={styles.label}>Hotel *</label>
+                    <div className="form-group">
+                        <label className="form-label">Hotel *</label>
                         <select
                             value={selectedHotel}
                             onChange={(e) => {
@@ -80,7 +80,6 @@ const AddRoom = () => {
                                 setError("");
                             }}
                             className={fieldErrors.hotelId ? "select input-error" : "select"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.hotelId)}
                             required
                         >
@@ -94,14 +93,13 @@ const AddRoom = () => {
                 )}
 
                 <form onSubmit={handleSubmit} noValidate>
-                    <div style={styles.field}>
-                        <label style={styles.label}>Room Number</label>
+                    <div className="form-group">
+                        <label className="form-label">Room Number</label>
                         <input
                             name="roomNumber"
                             value={form.roomNumber}
                             onChange={handleChange}
                             className={fieldErrors.roomNumber ? "input input-error" : "input"}
-                            style={styles.input}
                             placeholder="e.g. 101 or A-101"
                             pattern="^(?=.*[0-9])[a-zA-Z0-9-]+$"
                             title="Room number must contain at least one number"
@@ -112,14 +110,13 @@ const AddRoom = () => {
                         <FieldError message={fieldErrors.roomNumber} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Room Type</label>
+                    <div className="form-group">
+                        <label className="form-label">Room Type</label>
                         <select
                             name="roomType"
                             value={form.roomType}
                             onChange={handleChange}
                             className={fieldErrors.roomType ? "select input-error" : "select"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.roomType)}
                         >
                             <option value="Standard">Standard</option>
@@ -129,15 +126,14 @@ const AddRoom = () => {
                         <FieldError message={fieldErrors.roomType} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Price Per Night (Rs.)</label>
+                    <div className="form-group">
+                        <label className="form-label">Price Per Night (Rs.)</label>
                         <input
                             name="pricePerNight"
                             type="number"
                             value={form.pricePerNight}
                             onChange={handleChange}
                             className={fieldErrors.pricePerNight ? "input input-error" : "input"}
-                            style={styles.input}
                             placeholder="e.g. 5000"
                             aria-invalid={Boolean(fieldErrors.pricePerNight)}
                             required
@@ -145,22 +141,22 @@ const AddRoom = () => {
                         <FieldError message={fieldErrors.pricePerNight} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Description (optional)</label>
+                    <div className="form-group">
+                        <label className="form-label">Description (optional)</label>
                         <textarea
                             name="description"
                             value={form.description}
                             onChange={handleChange}
-                            style={{ ...styles.input, height: "80px", resize: "vertical" }}
+                            className="input" style={{ minHeight: "80px", resize: "vertical" }}
                             placeholder="e.g. Sea facing room with balcony"
                         />
                     </div>
 
-                    <div style={styles.buttons}>
-                        <button type="button" onClick={() => navigate("/rooms")} className="btn btn-cancel" style={styles.cancelBtn}>
+                    <div className="form-actions">
+                        <button type="button" onClick={() => navigate("/rooms")} className="btn btn-cancel btn-md">
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading}>
+                        <button type="submit" className="btn btn-primary btn-md" disabled={loading}>
                             {loading ? "Adding..." : "Add Room"}
                         </button>
                     </div>
@@ -170,17 +166,5 @@ const AddRoom = () => {
     );
 };
 
-const styles = {
-    container: { display: "flex", justifyContent: "center", padding: "40px 24px" },
-    card: { backgroundColor: "white", padding: "36px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)", width: "100%", maxWidth: "500px" },
-    title: { fontSize: "22px", color: "#1a1a2e", marginBottom: "24px" },
-    error: { backgroundColor: "#ffe0e0", color: "#c0392b", padding: "10px", borderRadius: "6px", marginBottom: "16px" },
-    field: { marginBottom: "16px" },
-    label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333" },
-    input: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
-    buttons: { display: "flex", gap: "12px", marginTop: "24px" },
-    cancelBtn: { flex: 1, padding: "10px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "10px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
-};
 
 export default AddRoom;

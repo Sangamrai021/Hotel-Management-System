@@ -95,22 +95,21 @@ const EditUser = () => {
     };
 
     return (
-        <div style={styles.container}>
-            <div style={styles.card}>
-                <h2 style={styles.title}>Edit User</h2>
-                <p style={styles.subtitle}>Update staff account details</p>
+        <div className="form-page">
+            <div className="form-card">
+                <h2 className="form-title">Edit User</h2>
+                <p className="form-subtitle">Update staff account details</p>
 
-                {displayError && <div style={styles.error}>{displayError}</div>}
+                {displayError && <div className="form-alert-error">{displayError}</div>}
 
                 <form onSubmit={handleSubmit} noValidate>
-                    <div style={styles.field}>
-                        <label style={styles.label}>Full Name *</label>
+                    <div className="form-group">
+                        <label className="form-label">Full Name *</label>
                         <input
                             name="name"
                             value={form.name}
                             onChange={handleChange}
                             className={fieldErrors.name ? "input input-error" : "input"}
-                            style={styles.input}
                             pattern="^[a-zA-Z\s]+$"
                             title="Name can only contain letters and spaces"
                             aria-invalid={Boolean(fieldErrors.name)}
@@ -119,34 +118,33 @@ const EditUser = () => {
                         <FieldError message={fieldErrors.name} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Email Address *</label>
+                    <div className="form-group">
+                        <label className="form-label">Email Address *</label>
                         <input
                             name="email"
                             type="email"
                             value={form.email}
                             onChange={handleChange}
                             className={fieldErrors.email ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.email)}
                             required
                         />
                         <FieldError message={fieldErrors.email} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>
+                    <div className="form-group">
+                        <label className="form-label">
                             New Password
-                            <span style={styles.optional}> (leave blank to keep current)</span>
+                            <span className="form-optional"> (leave blank to keep current)</span>
                         </label>
-                        <div style={styles.passwordWrapper}>
+                        <div className="form-password-wrap">
                             <input
                                 name="password"
                                 type={showPassword ? "text" : "password"}
                                 value={form.password}
                                 onChange={handleChange}
                                 className={fieldErrors.password ? "input input-error" : "input"}
-                                style={{ ...styles.input, paddingRight: "44px" }}
+                                
                                 placeholder="Leave blank to keep current password"
                                 minLength={form.password ? 8 : 0}
                                 aria-invalid={Boolean(fieldErrors.password)}
@@ -154,7 +152,7 @@ const EditUser = () => {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                style={styles.eyeBtn}
+                                className="form-eye-btn"
                                 aria-label={showPassword ? "Hide password" : "Show password"}
                             >
                                 {showPassword ? "Hide" : "Show"}
@@ -163,20 +161,19 @@ const EditUser = () => {
                         <FieldError message={fieldErrors.password} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Phone</label>
+                    <div className="form-group">
+                        <label className="form-label">Phone</label>
                         <input
                             name="phone"
                             value={form.phone}
                             onChange={handleChange}
                             className="input"
-                            style={styles.input}
                             placeholder="e.g. 9800000000"
                         />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Role *</label>
+                    <div className="form-group">
+                        <label className="form-label">Role *</label>
                         {form.role === "SuperAdmin" ? (
                             <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", backgroundColor: "#f5f5f5", fontSize: "15px", color: "#666" }}>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -188,7 +185,6 @@ const EditUser = () => {
                                 value={form.role}
                                 onChange={handleChange}
                                 className={fieldErrors.role ? "select input-error" : "select"}
-                                style={styles.input}
                                 aria-invalid={Boolean(fieldErrors.role)}
                             >
                                 <option value="Manager">Manager</option>
@@ -196,10 +192,7 @@ const EditUser = () => {
                                 <option value="Accountant">Accountant</option>
                             </select>
                         )}
-                        <div style={{
-                            ...styles.roleHint,
-                            borderLeft: `3px solid ${getRoleColor(form.role)}`,
-                        }}>
+                        <div className="form-role-hint" style={{ borderLeft: `3px solid ${getRoleColor(form.role)}` }}>
                             {form.role === "SuperAdmin" && "Full system access — manages all hotels and users"}
                             {form.role === "Manager" && "Manages assigned hotel — rooms, guests, bookings, reports"}
                             {form.role === "Receptionist" && "Handles bookings, check in/out, invoices and payments"}
@@ -210,14 +203,13 @@ const EditUser = () => {
 
                     {/* Hotel assignment — hide for SuperAdmin */}
                     {form.role !== "SuperAdmin" && (
-                        <div style={styles.field}>
-                            <label style={styles.label}>Assigned Hotel *</label>
+                        <div className="form-group">
+                            <label className="form-label">Assigned Hotel *</label>
                             <select
                                 name="hotel"
                                 value={form.hotel}
                                 onChange={handleChange}
                                 className={fieldErrors.hotel ? "select input-error" : "select"}
-                                style={styles.input}
                                 aria-invalid={Boolean(fieldErrors.hotel)}
                                 required
                             >
@@ -233,34 +225,34 @@ const EditUser = () => {
                     )}
 
                     {form.role === "SuperAdmin" && (
-                        <div style={styles.superAdminNote}>
+                        <div className="form-note">
                             Super Admin has access to all hotels — no hotel assignment needed
                         </div>
                     )}
 
                     {/* Active Status Toggle — locked for SuperAdmin */}
-                    <div style={styles.field}>
-                        <label style={styles.label}>Account Status</label>
-                        <div style={styles.statusToggle}>
+                    <div className="form-group">
+                        <label className="form-label">Account Status</label>
+                        <div className="form-status-row">
                             {form.role === "SuperAdmin" ? (
                                 <span style={{
-                                    ...styles.statusBadge,
+                                    padding: "4px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "500",
                                     backgroundColor: form.isActive ? "#d4edda" : "#f8d7da",
                                     color: form.isActive ? "#155724" : "#721c24",
                                 }}>
                                     {form.isActive ? "Active" : "Inactive"}
                                 </span>
                             ) : (
-                                <label style={styles.toggleLabel}>
+                                <label className="form-status-toggle">
                                     <input
                                         type="checkbox"
                                         name="isActive"
                                         checked={form.isActive}
                                         onChange={handleChange}
-                                        style={styles.checkbox}
+                                        
                                     />
                                     <span style={{
-                                        ...styles.statusBadge,
+                                        padding: "4px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "500",
                                         backgroundColor: form.isActive ? "#d4edda" : "#f8d7da",
                                         color: form.isActive ? "#155724" : "#721c24",
                                     }}>
@@ -268,7 +260,7 @@ const EditUser = () => {
                                     </span>
                                 </label>
                             )}
-                            <span style={styles.statusHint}>
+                            <span className="form-status-hint">
                                 {form.role === "SuperAdmin"
                                     ? "Super Admin accounts cannot be deactivated"
                                     : form.isActive
@@ -278,19 +270,18 @@ const EditUser = () => {
                         </div>
                     </div>
 
-                    <div style={styles.buttons}>
+                    <div className="form-actions">
                         <button
                             type="button"
                             onClick={() => navigate("/users")}
                             className="btn btn-cancel"
-                            style={styles.cancelBtn}
+                            
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="btn btn-primary"
-                            style={styles.submitBtn}
+                            className="btn btn-primary btn-md"
                             disabled={loading || userLoading || !userData}
                         >
                             {loading ? "Updating..." : "Update User"}
@@ -302,28 +293,5 @@ const EditUser = () => {
     );
 };
 
-const styles = {
-    container: { display: "flex", justifyContent: "center", padding: "40px 24px", backgroundColor: "#f0f2f5", minHeight: "calc(100vh - 60px)" },
-    card: { backgroundColor: "white", padding: "36px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)", width: "100%", maxWidth: "500px" },
-    title: { fontSize: "22px", color: "#1a1a2e", marginBottom: "4px" },
-    subtitle: { fontSize: "14px", color: "#666", marginBottom: "28px" },
-    error: { backgroundColor: "#ffe0e0", color: "#c0392b", padding: "10px", borderRadius: "6px", marginBottom: "16px", fontSize: "14px" },
-    field: { marginBottom: "18px" },
-    label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333", fontSize: "14px" },
-    optional: { fontWeight: "normal", color: "#999", fontSize: "12px" },
-    input: { width: "100%", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
-    passwordWrapper: { position: "relative" },
-    eyeBtn: { position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: "16px", padding: 0 },
-    roleHint: { marginTop: "8px", padding: "8px 12px", backgroundColor: "#f8f9ff", borderRadius: "6px", fontSize: "13px", color: "#666" },
-    superAdminNote: { backgroundColor: "#f3e8ff", border: "1px solid #6d6875", borderRadius: "6px", padding: "10px 14px", fontSize: "13px", color: "#6d6875", marginBottom: "18px" },
-    statusToggle: { display: "flex", alignItems: "center", gap: "12px" },
-    toggleLabel: { display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" },
-    checkbox: { width: "16px", height: "16px", cursor: "pointer" },
-    statusBadge: { padding: "4px 12px", borderRadius: "20px", fontSize: "13px", fontWeight: "500" },
-    statusHint: { fontSize: "12px", color: "#999" },
-    buttons: { display: "flex", gap: "12px", marginTop: "28px" },
-    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
-};
 
 export default EditUser;

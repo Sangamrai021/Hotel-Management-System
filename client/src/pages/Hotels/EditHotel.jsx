@@ -65,64 +65,60 @@ const EditHotel = () => {
     };
 
     return (
-        <div style={styles.container}>
-            <div className="card-static" style={styles.card}>
-                <h2 style={styles.title}>Edit Hotel</h2>
-                <p style={styles.subtitle}>Update hotel details</p>
+        <div className="form-page">
+            <div className="form-card">
+                <h2 className="form-title">Edit Hotel</h2>
+                <p className="form-subtitle">Update hotel details</p>
 
-                {displayError && <div style={styles.error}>{displayError}</div>}
+                {displayError && <div className="form-alert-error">{displayError}</div>}
 
                 <form onSubmit={handleSubmit} noValidate>
-                    <div style={styles.field}>
-                        <label style={styles.label}>Hotel Name *</label>
+                    <div className="form-group">
+                        <label className="form-label">Hotel Name *</label>
                         <input
                             name="name"
                             value={form.name}
                             onChange={handleChange}
                             className={fieldErrors.name ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.name)}
                             required
                         />
                         <FieldError message={fieldErrors.name} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Address *</label>
+                    <div className="form-group">
+                        <label className="form-label">Address *</label>
                         <input
                             name="address"
                             value={form.address}
                             onChange={handleChange}
                             className={fieldErrors.address ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.address)}
                             required
                         />
                         <FieldError message={fieldErrors.address} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>City *</label>
+                    <div className="form-group">
+                        <label className="form-label">City *</label>
                         <input
                             name="city"
                             value={form.city}
                             onChange={handleChange}
                             className={fieldErrors.city ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.city)}
                             required
                         />
                         <FieldError message={fieldErrors.city} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Phone *</label>
+                    <div className="form-group">
+                        <label className="form-label">Phone *</label>
                         <input
                             name="phone"
                             value={form.phone}
                             onChange={handleChange}
                             className={fieldErrors.phone ? "input input-error" : "input"}
-                            style={styles.input}
                             pattern="^[0-9]{10}$"
                             title="Phone must be exactly 10 digits"
                             aria-invalid={Boolean(fieldErrors.phone)}
@@ -131,34 +127,32 @@ const EditHotel = () => {
                         <FieldError message={fieldErrors.phone} />
                     </div>
 
-                    <div style={styles.field}>
-                        <label style={styles.label}>Email *</label>
+                    <div className="form-group">
+                        <label className="form-label">Email *</label>
                         <input
                             name="email"
                             type="email"
                             value={form.email}
                             onChange={handleChange}
                             className={fieldErrors.email ? "input input-error" : "input"}
-                            style={styles.input}
                             aria-invalid={Boolean(fieldErrors.email)}
                             required
                         />
                         <FieldError message={fieldErrors.email} />
                     </div>
 
-                    <div style={styles.buttons}>
+                    <div className="form-actions">
                         <button
                             type="button"
                             onClick={() => navigate("/hotels")}
                             className="btn btn-cancel"
-                            style={styles.cancelBtn}
+
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="btn btn-primary"
-                            style={styles.submitBtn}
+                            className="btn btn-primary btn-md"
                             disabled={loading || hotelLoading || !hotelData}
                         >
                             {loading ? "Updating..." : "Update Hotel"}
@@ -170,18 +164,5 @@ const EditHotel = () => {
     );
 };
 
-const styles = {
-    container: { display: "flex", justifyContent: "center", padding: "40px 24px", backgroundColor: "#f0f2f5", minHeight: "calc(100vh - 60px)" },
-    card: { backgroundColor: "white", padding: "36px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)", width: "100%", maxWidth: "500px" },
-    title: { fontSize: "22px", color: "#1a1a2e", marginBottom: "4px" },
-    subtitle: { fontSize: "14px", color: "#666", marginBottom: "28px" },
-    error: { backgroundColor: "#ffe0e0", color: "#c0392b", padding: "10px", borderRadius: "6px", marginBottom: "16px" },
-    field: { marginBottom: "18px" },
-    label: { display: "block", marginBottom: "6px", fontWeight: "bold", color: "#333", fontSize: "14px" },
-    input: { width: "100%", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" },
-    buttons: { display: "flex", gap: "12px", marginTop: "28px" },
-    cancelBtn: { flex: 1, padding: "12px", backgroundColor: "#f0f0f0", color: "#333", border: "none", borderRadius: "6px", fontSize: "15px" },
-    submitBtn: { flex: 1, padding: "12px", backgroundColor: "#1a1a2e", color: "white", border: "none", borderRadius: "6px", fontSize: "15px" },
-};
 
 export default EditHotel;

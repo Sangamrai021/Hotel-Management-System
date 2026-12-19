@@ -35,13 +35,11 @@ const Login = () => {
     };
 
     return (
-        <div style={styles.bg}>
-            {/* Decorative glow */}
-            <div style={styles.glow} />
-
-            <div style={styles.card}>
+        <div className="login-page" style={styles.bg}>
+            <div className="login-glow" style={styles.glow} />
+            <div className="login-card" style={styles.card}>
                 {/* Left — Brand Panel */}
-                <div style={styles.brandPanel}>
+                <div className="login-brand-panel" style={styles.brandPanel}>
                     <div style={styles.diamondPattern} />
                     <div style={styles.brandContent}>
                         <div style={styles.brandLogo}>
@@ -121,7 +119,7 @@ const Login = () => {
                 </div>
 
                 {/* Right — Form Panel */}
-                <div style={styles.formPanel}>
+                <div className="login-form-panel" style={styles.formPanel}>
                     <div style={styles.formContent}>
                         <h2 style={styles.formTitle}>Welcome Back</h2>
                         <p style={styles.formSubtitle}>Sign in to your account</p>
