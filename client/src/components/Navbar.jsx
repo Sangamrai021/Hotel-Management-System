@@ -176,14 +176,6 @@ const Navbar = () => {
             width: 100%;
             text-align: center;
           }
-          .nav-links-wrapper .hotel-scope {
-            width: 100%;
-            justify-content: center;
-          }
-          .nav-links-wrapper .hotel-scope select {
-            width: 100%;
-            max-width: none;
-          }
         }
 
         .nav-overlay {
@@ -222,23 +214,6 @@ const Navbar = () => {
                 {/* Navigation Links */}
                 <div className={"nav-links-wrapper" + (mobileMenuOpen ? " open" : "")} onClick={() => mobileMenuOpen && setMobileMenuOpen(false)}>
                     <div style={styles.links}>
-                    {user?.role === "SuperAdmin" && (
-                        <div className="hotel-scope" style={styles.hotelScope}>
-                            <select
-                                aria-label="Filter by hotel"
-                                value={selectedHotelId}
-                                onChange={(e) => setSelectedHotelId(e.target.value)}
-                                style={styles.hotelScopeSelect}
-                                disabled={!hotelsData}
-                            >
-                                <option value="">All hotels</option>
-                                {(hotelsData?.hotels || []).map((hotel) => (
-                                    <option key={hotel._id} value={hotel._id}>{hotel.name}</option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
-
                     <Link to="/" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(dashboardKeys.stats(selectedHotelId), () => fetchDashboardStats(selectedHotelId))}>
                         Dashboard
                     </Link>
@@ -484,23 +459,6 @@ const styles = {
         padding: "8px 12px",
         borderRadius: "6px",
         border: "1px solid transparent",
-    },
-    hotelScope: {
-        display: "flex",
-        alignItems: "center",
-        padding: "4px 6px",
-        borderRadius: "6px",
-        backgroundColor: "rgba(255,255,255,0.1)",
-    },
-    hotelScopeSelect: {
-        backgroundColor: "#252545",
-        color: "white",
-        border: "1px solid rgba(255,255,255,0.2)",
-        borderRadius: "4px",
-        padding: "6px 8px",
-        fontSize: "13px",
-        maxWidth: "180px",
-        cursor: "pointer",
     },
     logout: {
         backgroundColor: "#e63946",

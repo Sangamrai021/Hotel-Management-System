@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useDashboardStats } from "../../hooks/useDashboardStats";
+import { useAllHotels } from "../../hooks/useHotels";
 import { useHotelContext } from "../../context/HotelScopeContext";
 
 const AnimatedCounter = ({ value, duration = 1500 }) => {
@@ -123,9 +124,11 @@ const BADGE_COLORS = {
 
 const Dashboard = () => {
   const { user } = useAuth();
-  const { selectedHotelId } = useHotelContext();
+  const { selectedHotelId, setSelectedHotelId } = useHotelContext();
   const navigate = useNavigate();
   const { data: stats, isLoading, isError, error, refetch } = useDashboardStats(selectedHotelId);
+  const { data: hotelsData, isLoading: hotelsLoading } = useAllHotels({ enabled: user?.role === "SuperAdmin" });
+  const hotels = hotelsData?.hotels || [];
 
   if (isLoading) return <LoadingSkeleton />;
   if (isError) return <ErrorState message={error?.message || "Failed to load dashboard stats"} onRetry={() => refetch()} />;
@@ -186,6 +189,24 @@ const Dashboard = () => {
             <div className="dash-hdr-date">{today}</div>
           </div>
           <div className="dash-hdr-right">
+            {user?.role === "SuperAdmin" && (
+              <div className="dash-scope-wrap">
+                <label className="dash-scope-label" htmlFor="dashboard-hotel-scope">Viewing</label>
+                <select
+                  id="dashboard-hotel-scope"
+                  className="dash-scope-select"
+                  aria-label="Filter dashboard by hotel"
+                  value={selectedHotelId}
+                  onChange={(e) => setSelectedHotelId(e.target.value)}
+                  disabled={hotelsLoading}
+                >
+                  <option value="">All Hotels</option>
+                  {hotels.map((hotel) => (
+                    <option key={hotel._id} value={hotel._id}>{hotel.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <span className="dash-role-badge" style={{ backgroundColor: BADGE_COLORS[user?.role] || "#666" }}>
               {user?.role}
             </span>
