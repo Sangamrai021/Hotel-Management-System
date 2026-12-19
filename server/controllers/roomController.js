@@ -1,6 +1,8 @@
+import mongoose from "mongoose";
 import Room from "../models/Room.js";
 import Booking from "../models/Booking.js";
 import Invoice from "../models/Invoice.js";
+import Hotel from "../models/Hotel.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 import { resolveHotelId } from "../utils/scope.js";
@@ -8,11 +10,18 @@ import { resolveHotelId } from "../utils/scope.js";
 export const createRoom = asyncHandler(async (req, res) => {
   const { roomNumber, roomType, pricePerNight, description } = req.body;
 
-  const hotelId = req.user.role === "SuperAdmin"
-    ? req.body.hotelId
-    : req.user.hotel;
+  let hotelId;
+  if (req.user.role === "SuperAdmin") {
+    hotelId = req.body.hotelId;
+    if (!hotelId || !mongoose.Types.ObjectId.isValid(hotelId))
+      return res.status(400).json({ message: "hotelId is required and must be a valid ID" });
+    const hotelExists = await Hotel.exists({ _id: hotelId });
+    if (!hotelExists) return res.status(400).json({ message: "Hotel not found" });
+  } else {
+    hotelId = req.user.hotel;
+  }
   if (!hotelId)
-    return res.status(400).json({ message: req.user.role === "SuperAdmin" ? "hotelId is required" : "No hotel assigned to your account" });
+    return res.status(400).json({ message: "No hotel assigned to your account" });
 
   // Validate room number format
   if (!/^(?=.*[0-9])[a-zA-Z0-9-]+$/.test(roomNumber))
