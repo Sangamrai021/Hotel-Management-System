@@ -78,11 +78,11 @@ const LoadingSkeleton = () => (
     <div className="dash-header">
       <div className="dash-hdr-content">
         <div className="dash-hdr-left">
-          <div className="dash-skel dash-skel-line" style={{ width: "200px" }} />
-          <div className="dash-skel dash-skel-line" style={{ width: "160px", height: "12px", marginTop: "10px" }} />
-          <div className="dash-skel dash-skel-line" style={{ width: "180px", height: "10px", marginTop: "6px" }} />
+          <div className="dash-skel dash-skel-line skel-w-200" />
+          <div className="dash-skel dash-skel-line skel-w-160 skel-h-12 skel-mt-10" />
+          <div className="dash-skel dash-skel-line skel-w-180 skel-h-10 skel-mt-6" />
         </div>
-        <div className="dash-skel" style={{ width: "90px", height: "28px", borderRadius: "20px" }} />
+        <div className="dash-skel skel-badge" />
       </div>
     </div>
     <div className="dash-kpi-grid">
@@ -94,7 +94,7 @@ const LoadingSkeleton = () => (
 );
 
 const ErrorState = ({ message, onRetry }) => (
-  <div className="dash-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "calc(100vh - 60px)" }}>
+  <div className="dash-container dash-center-state">
     <div className="dash-error-card">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e63946" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
@@ -103,7 +103,7 @@ const ErrorState = ({ message, onRetry }) => (
       </svg>
       <div className="dash-error-title">Something went wrong</div>
       <div className="dash-error-msg">{message}</div>
-      <button onClick={onRetry} className="btn btn-primary btn-md" style={{ marginTop: "16px" }}>Try Again</button>
+      <button onClick={onRetry} className="btn btn-primary btn-md page-error-retry">Try Again</button>
     </div>
   </div>
 );

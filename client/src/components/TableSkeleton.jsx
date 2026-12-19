@@ -8,7 +8,7 @@ const TableSkeleton = ({
 }) => (
     <div className="page-container">
         <div className="page-header">
-            <div className="dash-skel" style={{ height: "24px", width: titleWidth }} />
+            <div className="dash-skel skel-title" style={{ width: titleWidth }} />
         </div>
         {toolbarWidths.length > 0 && (
             <div className="page-toolbar">
@@ -16,8 +16,8 @@ const TableSkeleton = ({
                     {toolbarWidths.map((width, index) => (
                         <div
                             key={index}
-                            className="dash-skel"
-                            style={{ width, height: "36px", borderRadius: "6px" }}
+                            className="dash-skel skel-toolbar"
+                            style={{ width }}
                         />
                     ))}
                 </div>

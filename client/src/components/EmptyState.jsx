@@ -69,7 +69,7 @@ const EmptyState = ({ variant = "invoice", title, hint, onResetPage }) => (
         <div className="page-empty-text">{title}</div>
         {hint && <div className="page-empty-hint">{hint}</div>}
         {onResetPage && (
-            <button onClick={onResetPage} className="btn btn-primary" style={{ marginTop: "16px" }}>
+            <button onClick={onResetPage} className="btn btn-primary page-empty-action">
                 Go to first page
             </button>
         )}
