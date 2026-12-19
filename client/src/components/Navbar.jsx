@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { useHotelContext } from "../context/HotelScopeContext";
@@ -50,6 +50,9 @@ const Navbar = () => {
         }
     };
 
+    const linkClass = ({ isActive }) => "navbar-link" + (isActive ? " navbar-link-active" : "");
+    const isHomeActive = ({ isActive }) => "navbar-link" + (isActive ? " navbar-link-active" : "");
+
     return (
         <>
             <style>{`
@@ -58,19 +61,29 @@ const Navbar = () => {
           transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
         }
 
+        .navbar-link {
+          color: #d7d9e7;
+          text-decoration: none;
+          font-size: 14px;
+          padding: 8px 12px;
+          border-radius: 8px;
+          border: 1px solid transparent;
+          white-space: nowrap;
+        }
         .navbar-link:hover {
-          background-color: rgba(255, 255, 255, 0.18);
+          background-color: rgba(255, 255, 255, 0.10);
           color: #ffffff;
-          transform: translateY(-2px) scale(1.03);
-          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          border-radius: 6px;
+        }
+        .navbar-link-active {
+          background-color: rgba(255, 255, 255, 0.14);
+          color: #ffffff;
+          border-color: rgba(212, 168, 83, 0.35);
+          box-shadow: inset 0 -2px 0 #d4a853;
         }
 
         .navbar-link:active,
         .navbar-logout:active {
-          transform: translateY(0) scale(0.98);
-          box-shadow: none;
+          transform: scale(0.98);
         }
 
         .navbar-link:focus-visible,
@@ -214,46 +227,46 @@ const Navbar = () => {
                 {/* Navigation Links */}
                 <div className={"nav-links-wrapper" + (mobileMenuOpen ? " open" : "")} onClick={() => mobileMenuOpen && setMobileMenuOpen(false)}>
                     <div style={styles.links}>
-                    <Link to="/" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(dashboardKeys.stats(selectedHotelId), () => fetchDashboardStats(selectedHotelId))}>
+                    <NavLink to="/" end className={isHomeActive} onMouseEnter={() => prefetch(dashboardKeys.stats(selectedHotelId), () => fetchDashboardStats(selectedHotelId))}>
                         Dashboard
-                    </Link>
+                    </NavLink>
 
                     {["SuperAdmin", "Manager", "Receptionist"].includes(user?.role) && (
-                        <Link to="/rooms" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(roomsKeys.list(1, "", "", "", selectedHotelId), () => fetchRooms(1, "", "", "", selectedHotelId))}>
+                        <NavLink to="/rooms" className={linkClass} onMouseEnter={() => prefetch(roomsKeys.list(1, "", "", "", selectedHotelId), () => fetchRooms(1, "", "", "", selectedHotelId))}>
                             Rooms
-                        </Link>
+                        </NavLink>
                     )}
 
                     {["SuperAdmin", "Manager", "Receptionist"].includes(user?.role) && (
-                        <Link to="/guests" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(guestsKeys.list(1, "", selectedHotelId), () => fetchGuests(1, "", selectedHotelId))}>
+                        <NavLink to="/guests" className={linkClass} onMouseEnter={() => prefetch(guestsKeys.list(1, "", selectedHotelId), () => fetchGuests(1, "", selectedHotelId))}>
                             Guests
-                        </Link>
+                        </NavLink>
                     )}
 
                     {["SuperAdmin", "Manager", "Receptionist"].includes(user?.role) && (
-                        <Link to="/bookings" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(bookingsKeys.list(1, "", selectedHotelId), () => fetchBookings(1, "", selectedHotelId))}>
+                        <NavLink to="/bookings" className={linkClass} onMouseEnter={() => prefetch(bookingsKeys.list(1, "", selectedHotelId), () => fetchBookings(1, "", selectedHotelId))}>
                             Bookings
-                        </Link>
+                        </NavLink>
                     )}
 
-                    <Link to="/invoices" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(invoicesKeys.list(1, "", selectedHotelId), () => fetchInvoices(1, "", selectedHotelId))}>
+                    <NavLink to="/invoices" className={linkClass} onMouseEnter={() => prefetch(invoicesKeys.list(1, "", selectedHotelId), () => fetchInvoices(1, "", selectedHotelId))}>
                         Invoices
-                    </Link>
+                    </NavLink>
 
-                    <Link to="/payments" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(paymentsKeys.list(1, selectedHotelId), () => fetchPayments(1, selectedHotelId))}>
+                    <NavLink to="/payments" className={linkClass} onMouseEnter={() => prefetch(paymentsKeys.list(1, selectedHotelId), () => fetchPayments(1, selectedHotelId))}>
                         Payments
-                    </Link>
+                    </NavLink>
 
                     {user?.role === "SuperAdmin" && (
-                        <Link to="/hotels" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(hotelsKeys.list(1, ""), () => fetchHotels(1, ""))}>
+                        <NavLink to="/hotels" className={linkClass} onMouseEnter={() => prefetch(hotelsKeys.list(1, ""), () => fetchHotels(1, ""))}>
                             Hotels
-                        </Link>
+                        </NavLink>
                     )}
 
                     {user?.role === "SuperAdmin" && (
-                        <Link to="/users" className="navbar-link" style={styles.link} onMouseEnter={() => prefetch(usersKeys.list(1, "", ""), () => fetchUsers(1, "", ""))}>
+                        <NavLink to="/users" className={linkClass} onMouseEnter={() => prefetch(usersKeys.list(1, "", ""), () => fetchUsers(1, "", ""))}>
                             Users
-                        </Link>
+                        </NavLink>
                     )}
 
                     {/* User Dropdown */}
@@ -438,27 +451,26 @@ const styles = {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: "12px 24px",
+        padding: "14px 24px",
         backgroundColor: "#1a1a2e",
         color: "white",
-        position: "relative",
+        position: "sticky",
+        top: 0,
+        zIndex: 200,
+        borderBottom: "1px solid rgba(255,255,255,0.08)",
     },
     brand: {
-        fontSize: "20px",
-        fontWeight: "bold",
+        fontSize: "18px",
+        fontWeight: "700",
+        letterSpacing: "0.2px",
+        whiteSpace: "nowrap",
+        marginRight: "24px",
     },
     links: {
         display: "flex",
-        gap: "20px",
+        gap: "8px",
         alignItems: "center",
-    },
-    link: {
-        color: "white",
-        textDecoration: "none",
-        fontSize: "15px",
-        padding: "8px 12px",
-        borderRadius: "6px",
-        border: "1px solid transparent",
+        flexWrap: "wrap",
     },
     logout: {
         backgroundColor: "#e63946",
