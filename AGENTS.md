@@ -14,5 +14,5 @@
 - After each change, tell me which files changed and how to test it manually.
 - Before editing risky areas (bookings, payments, auth), show a plan and wait for approval.
 
-## Known weak points (work through in order)
-See PROJECT_ANALYSIS.md section 4.
+## Known weak points
+- (none tracked)
