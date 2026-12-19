@@ -2,8 +2,4 @@ node_modules
 .env
 dist
 .DS_Store
-SESSION_SUMMARY.md
 README.md
-FIX_PLAN.md
-HMS_AUDIT_REPORT.md
-MODULE_STATUS.md
