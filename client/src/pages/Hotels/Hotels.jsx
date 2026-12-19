@@ -74,6 +74,7 @@ const Hotels = () => {
                     variant="hotel"
                     title="No hotels found"
                     hint="Add a new hotel to get started"
+                    onResetPage={currentPage > 1 ? () => setCurrentPage(1) : undefined}
                 />
             ) : (
                 <>

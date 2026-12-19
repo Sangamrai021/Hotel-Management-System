@@ -55,6 +55,7 @@ const Invoices = () => {
                     variant="invoice"
                     title="No invoices found"
                     hint="Generate one from the Bookings page"
+                    onResetPage={currentPage > 1 ? () => setCurrentPage(1) : undefined}
                 />
             ) : (
                 <>

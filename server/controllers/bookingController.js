@@ -192,6 +192,16 @@ export const updateBookingStatus = asyncHandler(async (req, res) => {
       message: `Cannot change status from ${booking.status} to ${status}`,
     });
 
+  if (status === "Cancelled") {
+    const hasPaidInvoice = await Invoice.exists({
+      booking: booking._id,
+      paymentStatus: "Paid",
+    });
+    const hasPayment = await Payment.exists({ booking: booking._id, status: "Paid" });
+    if (hasPaidInvoice || hasPayment)
+      return res.status(400).json({ message: "Cannot cancel a booking with a paid invoice or payment" });
+  }
+
   booking.status = status;
   await booking.save();
 

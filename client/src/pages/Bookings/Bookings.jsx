@@ -10,6 +10,7 @@ import API from "../../api/axios";
 import TableSkeleton from "../../components/TableSkeleton";
 import EmptyState from "../../components/EmptyState";
 import ErrorState from "../../components/ErrorState";
+import FieldError from "../../components/FieldError";
 
 const getStatusColor = (status) => {
     switch (status) {
@@ -23,6 +24,8 @@ const getStatusColor = (status) => {
 
 const Bookings = () => {
     const [status, setStatus] = useState("");
+    const [actionError, setActionError] = useState("");
+    const [confirmAction, setConfirmAction] = useState(null);
     const { selectedHotelId } = useHotelContext();
     const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, status });
     const navigate = useNavigate();
@@ -33,26 +36,34 @@ const Bookings = () => {
     const totalPages = data?.totalPages || 1;
 
     const handleStatusUpdate = async (id, newStatus) => {
+        setActionError("");
         try {
             await API.patch(`/bookings/${id}/status`, { status: newStatus });
             queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
             queryClient.invalidateQueries({ queryKey: roomsKeys.all });
             queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to update status");
+            setActionError(err.response?.data?.message || "Failed to update status");
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Delete this booking?")) return;
+        setActionError("");
         try {
             await API.delete(`/bookings/${id}`);
             queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
             queryClient.invalidateQueries({ queryKey: roomsKeys.all });
             queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to delete booking");
+            setActionError(err.response?.data?.message || "Failed to delete booking");
         }
+    };
+
+    const confirmBookingAction = async () => {
+        const { type, booking } = confirmAction;
+        setConfirmAction(null);
+        if (type === "cancel") await handleStatusUpdate(booking._id, "Cancelled");
+        else await handleDelete(booking._id);
     };
 
     const handleInvoice = (bookingId) => {
@@ -94,11 +105,14 @@ const Bookings = () => {
                 </div>
             </div>
 
+            <FieldError message={actionError} />
+
             {bookings.length === 0 ? (
                 <EmptyState
                     variant="booking"
                     title="No bookings found"
                     hint="Create a new booking to get started"
+                    onResetPage={currentPage > 1 ? () => setCurrentPage(1) : undefined}
                 />
             ) : (
                 <>
@@ -138,7 +152,7 @@ const Bookings = () => {
                                                         <button onClick={() => handleStatusUpdate(booking._id, "CheckedIn")} className="btn-icon" title="Check In">
                                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                                                         </button>
-                                                        <button onClick={() => handleStatusUpdate(booking._id, "Cancelled")} className="btn-icon btn-icon-danger" title="Cancel" style={{ marginLeft: "4px" }}>
+                                                        <button onClick={() => setConfirmAction({ type: "cancel", booking })} className="btn-icon btn-icon-danger" title="Cancel" style={{ marginLeft: "4px" }}>
                                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                                                         </button>
                                                     </>
@@ -151,7 +165,7 @@ const Bookings = () => {
                                                 <button onClick={() => handleInvoice(booking._id)} className="btn-icon" title="Invoice" style={{ marginLeft: "4px" }}>
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                                                 </button>
-                                                <button onClick={() => handleDelete(booking._id)} className="btn-icon btn-icon-danger" title="Delete" style={{ marginLeft: "4px" }}>
+                                                <button onClick={() => setConfirmAction({ type: "delete", booking })} className="btn-icon btn-icon-danger" title="Delete" style={{ marginLeft: "4px" }}>
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                                                 </button>
                                             </td>
@@ -182,6 +196,27 @@ const Bookings = () => {
                         </div>
                     </div>
                 </>
+            )}
+
+            {confirmAction && (
+                <div className="overlay">
+                    <div style={{ backgroundColor: "#fff", padding: "32px", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.15)", width: "100%", maxWidth: "420px", textAlign: "center" }}>
+                        <h3 style={{ fontSize: "20px", color: "#1a1a2e", marginBottom: "12px" }}>
+                            {confirmAction.type === "cancel" ? "Cancel Booking" : "Delete Booking"}
+                        </h3>
+                        <p style={{ fontSize: "15px", color: "#333", marginBottom: "24px" }}>
+                            {confirmAction.type === "cancel"
+                                ? "Are you sure you want to cancel this booking?"
+                                : "Are you sure you want to delete this booking?"}
+                        </p>
+                        <div style={{ display: "flex", gap: "12px" }}>
+                            <button onClick={() => setConfirmAction(null)} className="btn btn-cancel" style={{ flex: 1, padding: "10px", fontSize: "15px" }}>Cancel</button>
+                            <button onClick={confirmBookingAction} className="btn btn-danger" style={{ flex: 1, padding: "10px", fontSize: "15px" }}>
+                                {confirmAction.type === "cancel" ? "Confirm Cancellation" : "Delete"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

@@ -16,6 +16,9 @@ export const generateInvoice = asyncHandler(async (req, res) => {
     booking.hotel.toString() !== req.user.hotel.toString())
     return res.status(403).json({ message: "Access denied" });
 
+  if (!booking.guest || !booking.room)
+    return res.status(400).json({ message: "Booking references a missing guest or room" });
+
   const existing = await Invoice.findOne({ booking: booking._id });
   if (existing)
     return res.status(400).json({

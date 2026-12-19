@@ -95,6 +95,10 @@ const AddBooking = () => {
         const nextErrors = validateBookingForm(form);
         setFieldErrors(nextErrors);
         if (Object.keys(nextErrors).length) return;
+        if (availability !== true) {
+            setError("Check room availability before creating the booking");
+            return;
+        }
 
         setLoading(true);
         try {
@@ -200,12 +204,17 @@ const AddBooking = () => {
                     {availability === false && (
                         <div style={styles.notAvailable}>Room is not available for selected dates</div>
                     )}
+                    {availability !== true && (
+                        <div style={{ marginTop: "8px", color: "#666", fontSize: "13px", textAlign: "center" }}>
+                            Check availability to enable booking.
+                        </div>
+                    )}
 
                     <div style={styles.buttons}>
                         <button type="button" onClick={() => navigate("/bookings")} className="btn btn-cancel" style={styles.cancelBtn}>
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading || checking}>
+                        <button type="submit" className="btn btn-primary" style={styles.submitBtn} disabled={loading || checking || availability !== true}>
                             {loading ? "Creating..." : "Create Booking"}
                         </button>
                     </div>

@@ -1,5 +1,6 @@
 import Room from "../models/Room.js";
 import Booking from "../models/Booking.js";
+import Invoice from "../models/Invoice.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 import { resolveHotelId } from "../utils/scope.js";
@@ -114,12 +115,10 @@ export const deleteRoom = asyncHandler(async (req, res) => {
   if (room.status === "Occupied")
     return res.status(400).json({ message: "Cannot delete an occupied room" });
 
-  const hasActiveBooking = await Booking.exists({
-    room: room._id,
-    status: { $in: ["Booked", "CheckedIn"] },
-  });
-  if (hasActiveBooking)
-    return res.status(400).json({ message: "Cannot delete room with active or upcoming bookings" });
+  const hasBooking = await Booking.exists({ room: room._id });
+  const hasInvoice = await Invoice.exists({ room: room._id });
+  if (hasBooking || hasInvoice)
+    return res.status(400).json({ message: "Cannot delete room with existing bookings or invoices" });
 
   await room.deleteOne();
   res.json({ message: "Room deleted successfully" });

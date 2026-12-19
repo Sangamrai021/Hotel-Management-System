@@ -22,6 +22,7 @@ const InvoiceDetail = () => {
     const [paymentModal, setPaymentModal] = useState(false);
     const [paymentForm, setPaymentForm] = useState({ method: "Cash", transactionId: "" });
     const [paymentLoading, setPaymentLoading] = useState(false);
+    const [paymentError, setPaymentError] = useState("");
     const { bookingId } = useParams();
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -47,9 +48,12 @@ const InvoiceDetail = () => {
     };
 
     const handleCollectPayment = async () => {
-        if (paymentForm.method !== "Cash" && !paymentForm.transactionId)
-            return alert("Transaction ID is required for digital payments");
+        if (paymentForm.method !== "Cash" && !paymentForm.transactionId) {
+            setPaymentError("Transaction ID is required for digital payments");
+            return;
+        }
 
+        setPaymentError("");
         setPaymentLoading(true);
         try {
             await API.post("/payments/collect", {
@@ -62,7 +66,7 @@ const InvoiceDetail = () => {
             queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
             queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to collect payment");
+            setPaymentError(err.response?.data?.message || "Failed to collect payment");
         } finally {
             setPaymentLoading(false);
         }
@@ -297,6 +301,7 @@ const InvoiceDetail = () => {
                                 onClick={() => {
                                     setPaymentModal(true);
                                     setPaymentForm({ method: "Cash", transactionId: "" });
+                                    setPaymentError("");
                                 }}
                                 style={styles.collectBtn}
                             >
@@ -393,7 +398,7 @@ const InvoiceDetail = () => {
                             {["Cash", "Khalti", "eSewa"].map((method) => (
                                 <div
                                     key={method}
-                                    onClick={() => setPaymentForm({ method, transactionId: "" })}
+                                    onClick={() => { setPaymentForm({ method, transactionId: "" }); setPaymentError(""); }}
                                     style={{
                                         ...styles.methodCard,
                                         border: paymentForm.method === method
@@ -416,10 +421,10 @@ const InvoiceDetail = () => {
                                 <label style={styles.transLabel}>Transaction ID *</label>
                                 <input
                                     value={paymentForm.transactionId}
-                                    onChange={(e) => setPaymentForm({
-                                        ...paymentForm,
-                                        transactionId: e.target.value,
-                                    })}
+                                    onChange={(e) => {
+                                        setPaymentForm({ ...paymentForm, transactionId: e.target.value });
+                                        setPaymentError("");
+                                    }}
                                     style={styles.transInput}
                                     placeholder={`Enter ${paymentForm.method} transaction ID`}
                                 />
@@ -432,9 +437,11 @@ const InvoiceDetail = () => {
                             </div>
                         )}
 
+                        {paymentError && <p style={{ color: "#dc2626", marginBottom: "12px", fontSize: "14px" }}>{paymentError}</p>}
+
                         <div style={styles.modalButtons}>
                             <button
-                                onClick={() => setPaymentModal(false)}
+                                onClick={() => { setPaymentModal(false); setPaymentError(""); }}
                                 style={styles.cancelBtn}
                             >
                                 Cancel

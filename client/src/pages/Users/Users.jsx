@@ -7,6 +7,7 @@ import API from "../../api/axios";
 import TableSkeleton from "../../components/TableSkeleton";
 import EmptyState from "../../components/EmptyState";
 import ErrorState from "../../components/ErrorState";
+import FieldError from "../../components/FieldError";
 
 const getRoleBadgeStyle = (role) => {
     const colors = {
@@ -23,6 +24,7 @@ const Users = () => {
     const [roleFilter, setRoleFilter] = useState("");
     const [currentPage, setCurrentPage] = useScopedPage({ search, roleFilter });
     const [deleteModal, setDeleteModal] = useState({ show: false, user: null });
+    const [actionError, setActionError] = useState("");
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { data, isLoading, isError, error, refetch } = useUsers(currentPage, search, roleFilter);
@@ -31,21 +33,23 @@ const Users = () => {
     const totalPages = data?.totalPages || 1;
 
     const handleDelete = async () => {
+        setActionError("");
         try {
             await API.delete(`/users/${deleteModal.user._id}`);
             setDeleteModal({ show: false, user: null });
             queryClient.invalidateQueries({ queryKey: usersKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to delete user");
+            setActionError(err.response?.data?.message || "Failed to delete user");
         }
     };
 
     const handleToggleStatus = async (id) => {
+        setActionError("");
         try {
             await API.patch(`/users/${id}/toggle-status`);
             queryClient.invalidateQueries({ queryKey: usersKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to update status");
+            setActionError(err.response?.data?.message || "Failed to update status");
         }
     };
 
@@ -92,11 +96,14 @@ const Users = () => {
                 </div>
             </div>
 
+            <FieldError message={actionError} />
+
             {users.length === 0 ? (
                 <EmptyState
                     variant="user"
                     title="No users found"
                     hint="Try adjusting your search or filters"
+                    onResetPage={currentPage > 1 ? () => setCurrentPage(1) : undefined}
                 />
             ) : (
                 <>

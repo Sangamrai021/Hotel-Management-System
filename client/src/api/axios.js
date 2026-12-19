@@ -22,6 +22,7 @@ API.interceptors.response.use(
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       localStorage.removeItem("selectedHotelId");
+      localStorage.setItem("sessionExpired", "1");
       window.location.href = "/login";
     }
     return Promise.reject(error);

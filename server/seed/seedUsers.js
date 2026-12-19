@@ -5,6 +5,11 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import User from "../models/User.js";
 import Hotel from "../models/Hotel.js";
+import Room from "../models/Room.js";
+import Guest from "../models/Guest.js";
+import Booking from "../models/Booking.js";
+import Invoice from "../models/Invoice.js";
+import Payment from "../models/Payment.js";
 import { BCRYPT_ROUNDS } from "../config/constants.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -19,11 +24,21 @@ if (process.env.NODE_ENV === "production") {
 try {
   await mongoose.connect(process.env.MONGO_URI);
 
-  // Clear existing users and hotels only (other collections may be orphaned; use on clean/non-prod DB)
+  const [roomCount, guestCount, bookingCount, invoiceCount, paymentCount] = await Promise.all([
+    Room.countDocuments(),
+    Guest.countDocuments(),
+    Booking.countDocuments(),
+    Invoice.countDocuments(),
+    Payment.countDocuments(),
+  ]);
+  if (roomCount + guestCount + bookingCount + invoiceCount + paymentCount > 0) {
+    console.error("Refusing to run seedUsers: rooms/guests/bookings/invoices/payments already exist. Use a clean non-production DB.");
+    process.exit(1);
+  }
+
   await User.deleteMany({});
   await Hotel.deleteMany({});
   console.log("Cleared existing users and hotels");
-  console.warn("Warning: rooms/guests/bookings/invoices/payments were not cleared and may reference removed hotels.");
 
   // Create hotels first
   const hotels = await Hotel.insertMany([

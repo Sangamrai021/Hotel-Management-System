@@ -50,7 +50,7 @@ const ICONS = {
     ),
 };
 
-const EmptyState = ({ variant = "invoice", title, hint }) => (
+const EmptyState = ({ variant = "invoice", title, hint, onResetPage }) => (
     <div className="page-empty">
         <div className="page-empty-icon">
             <svg
@@ -68,6 +68,11 @@ const EmptyState = ({ variant = "invoice", title, hint }) => (
         </div>
         <div className="page-empty-text">{title}</div>
         {hint && <div className="page-empty-hint">{hint}</div>}
+        {onResetPage && (
+            <button onClick={onResetPage} className="btn btn-primary" style={{ marginTop: "16px" }}>
+                Go to first page
+            </button>
+        )}
     </div>
 );
 

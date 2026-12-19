@@ -31,6 +31,11 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(true);
     };
 
+    const updateUser = (userData) => {
+        localStorage.setItem("user", JSON.stringify(userData));
+        setUser(userData);
+    };
+
     const logout = () => {
         queryClient.clear();
         resetHotelScope();
@@ -42,7 +47,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ token, user, isAuthenticated, login, logout }}>
+        <AuthContext.Provider value={{ token, user, isAuthenticated, login, logout, updateUser }}>
             {children}
         </AuthContext.Provider>
     );

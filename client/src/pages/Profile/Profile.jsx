@@ -4,7 +4,7 @@ import API from "../../api/axios";
 import { PASSWORD_MIN_LENGTH } from "../../config/constants";
 
 const Profile = () => {
-    const { user, login, token } = useAuth();
+    const { user, updateUser } = useAuth();
     const [activeTab, setActiveTab] = useState("profile");
     const [formEdits, setFormEdits] = useState(null);
     const [passwordForm, setPasswordForm] = useState({
@@ -53,8 +53,7 @@ const Profile = () => {
         setLoading(true);
         try {
             const res = await API.put("/auth/profile", form);
-            // Update stored user data
-            login(token, { ...user, name: res.data.name, phone: res.data.phone });
+            updateUser({ ...user, name: res.data.name, phone: res.data.phone });
             setFormEdits(null);
             setProfileSuccess("Profile updated successfully!");
         } catch (err) {

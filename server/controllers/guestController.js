@@ -1,5 +1,6 @@
 import Guest from "../models/Guest.js";
 import Booking from "../models/Booking.js";
+import Invoice from "../models/Invoice.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 import { resolveHotelId } from "../utils/scope.js";
@@ -134,12 +135,10 @@ export const deleteGuest = asyncHandler(async (req, res) => {
     guest.hotel.toString() !== req.user.hotel.toString())
     return res.status(403).json({ message: "Access denied" });
 
-  const activeBooking = await Booking.findOne({
-    guest: req.params.id,
-    status: { $in: ["Booked", "CheckedIn"] },
-  });
-  if (activeBooking)
-    return res.status(400).json({ message: "Cannot delete guest with active bookings" });
+  const hasBooking = await Booking.exists({ guest: guest._id });
+  const hasInvoice = await Invoice.exists({ guest: guest._id });
+  if (hasBooking || hasInvoice)
+    return res.status(400).json({ message: "Cannot delete guest with existing bookings or invoices" });
 
   await guest.deleteOne();
   res.json({ message: "Guest deleted successfully" });

@@ -12,6 +12,7 @@ import { PAGE_SIZE } from "../../config/constants";
 import TableSkeleton from "../../components/TableSkeleton";
 import EmptyState from "../../components/EmptyState";
 import ErrorState from "../../components/ErrorState";
+import FieldError from "../../components/FieldError";
 
 const Payments = () => {
     const [activeTab, setActiveTab] = useState("pending");
@@ -19,6 +20,7 @@ const Payments = () => {
     const [paymentForm, setPaymentForm] = useState({ method: "Cash", transactionId: "" });
     const [paymentLoading, setPaymentLoading] = useState(false);
     const [paymentSuccess, setPaymentSuccess] = useState(null);
+    const [paymentError, setPaymentError] = useState("");
     const { user } = useAuth();
     const { selectedHotelId } = useHotelContext();
     const [currentPage, setCurrentPage] = useScopedPage({ hotelId: selectedHotelId, activeTab });
@@ -54,9 +56,12 @@ const Payments = () => {
     const loading = invoicesLoading || summaryLoading;
 
     const handleCollectPayment = async () => {
-        if (paymentForm.method !== "Cash" && !paymentForm.transactionId)
-            return alert("Transaction ID is required for digital payments");
+        if (paymentForm.method !== "Cash" && !paymentForm.transactionId) {
+            setPaymentError("Transaction ID is required for digital payments");
+            return;
+        }
 
+        setPaymentError("");
         setPaymentLoading(true);
         try {
             const res = await API.post("/payments/collect", {
@@ -69,7 +74,7 @@ const Payments = () => {
             queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
             queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to collect payment");
+            setPaymentError(err.response?.data?.message || "Failed to collect payment");
         } finally {
             setPaymentLoading(false);
         }
@@ -168,6 +173,7 @@ const Payments = () => {
                     variant="payment"
                     title={activeTab === "pending" ? "No pending payments" : "No payments found"}
                     hint={activeTab === "pending" ? "All invoices are paid!" : "Payments appear here once collected"}
+                    onResetPage={currentPage > 1 ? () => setCurrentPage(1) : undefined}
                 />
             ) : (
                 <>
@@ -230,6 +236,7 @@ const Payments = () => {
                                                         setPaymentModal({ show: true, invoice });
                                                         setPaymentForm({ method: "Cash", transactionId: "" });
                                                         setPaymentSuccess(null);
+                                                        setPaymentError("");
                                                     }}
                                                     className="btn-icon"
                                                     title="Collect Payment"
@@ -237,11 +244,11 @@ const Payments = () => {
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
                                                 </button>
                                             ) : (
-                                                <button
-                                                    onClick={() => navigate(`/invoices/${invoice.booking}`)}
-                                                    className="btn-icon"
-                                                    title="View"
-                                                >
+                                            <button
+                                                onClick={() => navigate(`/invoices/${invoice.booking?._id || invoice.booking}`)}
+                                                className="btn-icon"
+                                                title="View"
+                                            >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                                 </button>
                                             )}
@@ -361,7 +368,7 @@ const Payments = () => {
                                     {["Cash", "Khalti", "eSewa"].map((method) => (
                                         <div
                                             key={method}
-                                            onClick={() => setPaymentForm({ ...paymentForm, method, transactionId: "" })}
+                                            onClick={() => { setPaymentForm({ ...paymentForm, method, transactionId: "" }); setPaymentError(""); }}
                                             style={{
                                                 ...styles.methodCard,
                                                 border: paymentForm.method === method
@@ -386,10 +393,10 @@ const Payments = () => {
                                         </label>
                                         <input
                                             value={paymentForm.transactionId}
-                                            onChange={(e) => setPaymentForm({
-                                                ...paymentForm,
-                                                transactionId: e.target.value,
-                                            })}
+                                            onChange={(e) => {
+                                                setPaymentForm({ ...paymentForm, transactionId: e.target.value });
+                                                setPaymentError("");
+                                            }}
                                             style={styles.fieldInput}
                                             placeholder={`Enter ${paymentForm.method} transaction ID`}
                                         />
@@ -402,9 +409,11 @@ const Payments = () => {
                                     </div>
                                 )}
 
+                                <FieldError message={paymentError} />
+
                                 <div style={styles.modalButtons}>
                                     <button
-                                        onClick={() => setPaymentModal({ show: false, invoice: null })}
+                                        onClick={() => { setPaymentModal({ show: false, invoice: null }); setPaymentError(""); }}
                                 className="btn btn-cancel"
                                 style={styles.cancelBtn}
                             >

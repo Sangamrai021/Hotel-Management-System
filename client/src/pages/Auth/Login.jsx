@@ -7,6 +7,11 @@ const Login = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [sessionNotice] = useState(() => {
+        const expired = localStorage.getItem("sessionExpired") === "1";
+        if (expired) localStorage.removeItem("sessionExpired");
+        return expired ? "Your session expired. Please sign in again." : "";
+    });
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showDemo, setShowDemo] = useState(false);
@@ -120,6 +125,12 @@ const Login = () => {
                     <div style={styles.formContent}>
                         <h2 style={styles.formTitle}>Welcome Back</h2>
                         <p style={styles.formSubtitle}>Sign in to your account</p>
+
+                        {sessionNotice && !error && (
+                            <div style={{ ...styles.errorBanner, backgroundColor: "#fff8e6", border: "1px solid #f0d98a", color: "#7a5b00" }}>
+                                <span>{sessionNotice}</span>
+                            </div>
+                        )}
 
                         {error && (
                             <div style={styles.errorBanner}>
