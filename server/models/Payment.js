@@ -51,10 +51,8 @@ const paymentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-paymentSchema.index(
-  { transactionId: 1 },
-  { unique: true, partialFilterExpression: { transactionId: { $type: "string" } } }
-);
+// Prototype mode: transaction IDs may be reused/dummy. If an existing DB has the old
+// unique index (transactionId_1), drop it once: db.payments.dropIndex("transactionId_1")
 paymentSchema.index({ invoice: 1 }, { unique: true });
 
 const Payment = mongoose.model("Payment", paymentSchema);

@@ -64,7 +64,7 @@ const InvoiceDetail = () => {
     const handleCollectPayment = async () => {
         const transactionId = paymentForm.transactionId.trim();
         if (paymentForm.method === "Barcode" && !transactionId) {
-            setPaymentError("Transaction ID is required for Barcode payments");
+            setPaymentError("Transaction ID is required (prototype: enter any value)");
             return;
         }
 
@@ -340,7 +340,7 @@ const InvoiceDetail = () => {
                                 style={styles.collectBtn}
                                 disabled={paymentLoading}
                             >
-                                {paymentLoading ? "Verifying..." : "Verify Barcode Payment"}
+                                {paymentLoading ? "Verifying..." : "Verify & Collect Payment"}
                             </button>
                         )}
 
@@ -456,7 +456,7 @@ const InvoiceDetail = () => {
                                     <div style={{ marginTop: "8px", fontSize: "12px", color: "#666" }}>Scan, pay, then enter the transaction ID.</div>
                                 </div>
                                 <div style={styles.transField}>
-                                    <label style={styles.transLabel}>Transaction ID *</label>
+                                    <label style={styles.transLabel}>Transaction ID (prototype) *</label>
                                     <input
                                         value={paymentForm.transactionId}
                                         onChange={(e) => {
@@ -464,11 +464,11 @@ const InvoiceDetail = () => {
                                             setPaymentError("");
                                         }}
                                         style={styles.transInput}
-                                        placeholder="Enter transaction/reference ID"
+                                        placeholder="Enter any transaction ID (e.g. TEST123)"
                                     />
                                 </div>
                                 <div style={{ backgroundColor: "#e7f1ff", color: "#0c5460", padding: "10px", borderRadius: "6px", fontSize: "13px", marginBottom: "16px" }}>
-                                    Barcode payments are saved as Pending until verified.
+                                    Prototype: assume guest scanned &amp; paid. Enter any transaction ID, then verify &amp; collect.
                                 </div>
                             </>
                         )}

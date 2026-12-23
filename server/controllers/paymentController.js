@@ -101,12 +101,8 @@ export const collectPayment = asyncHandler(async (req, res) => {
       );
 
       if (error.code === 11000) {
-        const duplicateField = error.keyPattern ? Object.keys(error.keyPattern)[0] : null;
         return res.status(409).json({
-          message:
-            duplicateField === "invoice"
-              ? "Payment has already been collected for this invoice"
-              : "Transaction ID has already been used",
+          message: "Payment has already been collected for this invoice",
         });
       }
       throw error;
@@ -138,12 +134,8 @@ export const collectPayment = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     if (error.code === 11000) {
-      const duplicateField = error.keyPattern ? Object.keys(error.keyPattern)[0] : null;
       return res.status(409).json({
-        message:
-          duplicateField === "invoice"
-            ? "Payment has already been collected for this invoice"
-            : "Transaction ID has already been used",
+        message: "Payment has already been collected for this invoice",
       });
     }
     throw error;

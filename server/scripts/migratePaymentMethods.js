@@ -9,6 +9,9 @@ dotenv.config();
 const OLD_METHODS = ["Khalti", "eSewa"];
 const NEW_METHOD = "Barcode";
 
+// Prototype note: transaction IDs are not unique. If upgrading an existing DB, drop the
+// old unique index once: db.payments.dropIndex("transactionId_1")
+
 const run = async () => {
   const apply = process.argv.includes("--apply");
 

@@ -78,7 +78,7 @@ const Payments = () => {
     const handleCollectPayment = async () => {
         const transactionId = paymentForm.transactionId.trim();
         if (paymentForm.method === "Barcode" && !transactionId) {
-            setPaymentError("Transaction ID is required for Barcode payments");
+            setPaymentError("Transaction ID is required (prototype: enter any value)");
             return;
         }
 
@@ -292,7 +292,7 @@ const Payments = () => {
                                                 <button
                                                     onClick={() => openVerifyModal(invoice)}
                                                     className="btn-icon"
-                                                    title="Verify Barcode Payment"
+                                                    title="Verify & Collect Payment"
                                                 >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
                                                 </button>
@@ -378,7 +378,7 @@ const Payments = () => {
                         ) : (
                             <>
                                 <h3 className="modal-title">
-                                    {paymentModal.mode === "verify" ? "Verify Barcode Payment" : "Collect Payment"}
+                                    {paymentModal.mode === "verify" ? "Verify & Collect Payment" : "Collect Payment"}
                                 </h3>
 
                                 <div style={styles.modalInfo}>
@@ -429,7 +429,7 @@ const Payments = () => {
                                             <div style={styles.qrHint}>Scan with any wallet/banking app, pay the amount, then enter the transaction ID.</div>
                                         </div>
                                         <div style={styles.field}>
-                                            <label style={styles.fieldLabel}>Transaction ID *</label>
+                                            <label style={styles.fieldLabel}>Transaction ID (prototype) *</label>
                                             <input
                                                 value={paymentForm.transactionId}
                                                 onChange={(e) => {
@@ -437,13 +437,13 @@ const Payments = () => {
                                                     setPaymentError("");
                                                 }}
                                                 style={styles.fieldInput}
-                                                placeholder="Enter transaction/reference ID"
+                                                placeholder="Enter any transaction ID (e.g. TEST123)"
                                                 disabled={paymentModal.mode === "verify"}
                                             />
                                         </div>
                                         {paymentModal.mode !== "verify" && (
                                             <div style={styles.pendingNote}>
-                                                Barcode payments are saved as Pending until verified after checking the transaction ID.
+                                                Prototype: assume guest scanned &amp; paid. Enter any transaction ID, then verify &amp; collect.
                                             </div>
                                         )}
                                     </>
@@ -459,7 +459,7 @@ const Payments = () => {
                                     <button onClick={closeModal} className="btn btn-cancel btn-md">Cancel</button>
                                     {paymentModal.mode === "verify" ? (
                                         <button onClick={() => handleVerify(paymentModal.invoice)} className="btn btn-success btn-md" disabled={paymentLoading}>
-                                            {paymentLoading ? "Verifying..." : "Verify Payment"}
+                                            {paymentLoading ? "Verifying..." : "Verify & Collect Payment"}
                                         </button>
                                     ) : (
                                         <button onClick={handleCollectPayment} className="btn btn-success btn-md" disabled={paymentLoading}>
