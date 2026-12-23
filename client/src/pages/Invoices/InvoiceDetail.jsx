@@ -10,21 +10,48 @@ import API from "../../api/axios";
 const printStyles = `
   @media print {
     @page { size: A4; margin: 10mm; }
-    html, body { margin: 0; padding: 0; background: white !important; }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: white !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
     body * { visibility: hidden !important; }
-    #invoice, #invoice * { visibility: visible !important; }
+    #invoice-page-container, #invoice-page-container * { visibility: visible !important; }
+    #invoice-page-container {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      background: white !important;
+      overflow: hidden !important;
+    }
+    #invoice-print-root {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
     #invoice {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 16px !important;
+      width: 100% !important;
+      max-width: 760px !important;
+      margin: 0 auto !important;
+      padding: 12px !important;
       box-shadow: none !important;
       border-radius: 0 !important;
+      overflow: visible !important;
+      page-break-after: avoid !important;
+      break-after: avoid-page !important;
+      break-inside: avoid !important;
     }
-    #invoice [style*="margin-bottom: 20px"] { margin-bottom: 10px !important; }
     .no-print { display: none !important; }
   }
 `;
@@ -152,7 +179,7 @@ const InvoiceDetail = () => {
     return (
         <>
             <style>{printStyles}</style>
-            <div style={styles.container}>
+            <div style={styles.container} id="invoice-page-container">
 
                 {/* Actions Bar */}
                 <div style={styles.actions} className="no-print">
@@ -180,7 +207,7 @@ const InvoiceDetail = () => {
                     </div>
                 </div>
 
-                <div style={styles.layout}>
+                <div style={styles.layout} id="invoice-print-root">
 
                     {/* Left — Invoice Document */}
                     <div style={styles.invoiceWrapper}>
