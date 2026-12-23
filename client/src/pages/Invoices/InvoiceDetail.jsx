@@ -514,7 +514,7 @@ const InvoiceDetail = () => {
                                             setPaymentError("");
                                         }}
                                         style={styles.transInput}
-                                        placeholder="Enter any transaction ID (e.g. TEST123)"
+                                        placeholder="Enter any transaction ID (e.g. REF2026042300451)"
                                     />
                                 </div>
                                 <div style={{ backgroundColor: "#e7f1ff", color: "#0c5460", padding: "10px", borderRadius: "6px", fontSize: "13px", marginBottom: "16px" }}>

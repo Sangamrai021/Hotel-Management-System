@@ -437,7 +437,7 @@ const Payments = () => {
                                                     setPaymentError("");
                                                 }}
                                                 style={styles.fieldInput}
-                                                placeholder="Enter any transaction ID (e.g. TEST123)"
+                                                placeholder="Enter any transaction ID (e.g. REF2026042300451)"
                                                 disabled={paymentModal.mode === "verify"}
                                             />
                                         </div>
