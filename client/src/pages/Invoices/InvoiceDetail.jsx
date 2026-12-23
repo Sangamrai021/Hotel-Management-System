@@ -9,7 +9,7 @@ import API from "../../api/axios";
 
 const printStyles = `
   @media print {
-    @page { size: A4; margin: 10mm; }
+    @page { size: A4; margin: 0; }
     html, body {
       margin: 0 !important;
       padding: 0 !important;
@@ -36,7 +36,8 @@ const printStyles = `
       display: block !important;
       width: 100% !important;
       margin: 0 !important;
-      padding: 0 !important;
+      padding: 10mm !important;
+      box-sizing: border-box !important;
       height: auto !important;
       overflow: visible !important;
     }
@@ -199,7 +200,16 @@ const InvoiceDetail = () => {
                             {invoice.paymentStatus === "Paid" ? "Paid" : isPendingVerification ? "Pending Verification" : "Pending"}
                         </span>
                         <button
-                            onClick={() => window.print()}
+                            onClick={() => {
+                                const prevTitle = document.title;
+                                document.title = "";
+                                const restore = () => {
+                                    document.title = prevTitle;
+                                    window.removeEventListener("afterprint", restore);
+                                };
+                                window.addEventListener("afterprint", restore);
+                                window.print();
+                            }}
                             className="btn btn-primary btn-md"
                         >
                             Print / PDF
