@@ -32,3 +32,13 @@ export const usePaymentSummary = (hotelId) => {
         queryFn: () => fetchPaymentSummary(hotelId),
     });
 };
+
+export const collectPayment = async (payload) => {
+    const res = await API.post("/payments/collect", payload);
+    return res.data;
+};
+
+export const verifyPaymentByInvoice = async (invoiceId) => {
+    const res = await API.patch(`/payments/invoice/${invoiceId}/verify`);
+    return res.data;
+};

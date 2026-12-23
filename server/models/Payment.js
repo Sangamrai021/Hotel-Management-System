@@ -25,14 +25,14 @@ const paymentSchema = new mongoose.Schema(
       type: String,
       required: true,
       enum: {
-        values: ["Cash", "Khalti", "eSewa"],
-        message: "Payment method must be Cash, Khalti or eSewa",
+        values: ["Cash", "Barcode"],
+        message: "Payment method must be Cash or Barcode",
       },
     },
     status: {
       type: String,
       enum: ["Pending", "Paid", "Failed", "Refunded"],
-      default: "Paid",
+      default: "Pending",
     },
     transactionId: {
       type: String,

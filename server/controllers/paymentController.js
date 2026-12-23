@@ -6,34 +6,46 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { DEFAULT_PAGE, PAGE_SIZE } from "../config/constants.js";
 import { resolveHotelId } from "../utils/scope.js";
 
+const normalizeTransactionId = (value) => {
+  if (value === undefined || value === null) return null;
+  const trimmed = String(value).trim();
+  return trimmed ? trimmed : null;
+};
+
 export const collectPayment = asyncHandler(async (req, res) => {
-  const { invoiceId, method, transactionId } = req.body;
+  const { invoiceId, method } = req.body;
+  const transactionId = normalizeTransactionId(req.body.transactionId);
 
   if (!invoiceId || !mongoose.Types.ObjectId.isValid(invoiceId))
     return res.status(400).json({ message: "invoiceId is required and must be a valid ID" });
 
-  // Validate method
-  if (!["Cash", "Khalti", "eSewa"].includes(method))
-    return res.status(400).json({ message: "Payment method must be Cash, Khalti or eSewa" });
+  if (!["Cash", "Barcode"].includes(method))
+    return res.status(400).json({ message: "Payment method must be Cash or Barcode" });
 
-  // Khalti and eSewa require transaction ID
-  if (method !== "Cash" && !transactionId)
-    return res.status(400).json({ message: "Transaction ID is required for digital payments" });
+  if (method === "Barcode" && !transactionId)
+    return res.status(400).json({ message: "Transaction ID is required for Barcode payments" });
+
+  if (transactionId && transactionId.length > 100)
+    return res.status(400).json({ message: "Transaction ID must be 100 characters or less" });
 
   const invoice = await Invoice.findById(invoiceId);
   if (!invoice)
     return res.status(404).json({ message: "Invoice not found" });
 
-  // Check hotel access
   if (req.user.role !== "SuperAdmin" &&
     invoice.hotel.toString() !== req.user.hotel.toString())
     return res.status(403).json({ message: "Access denied" });
 
-  // Check if already paid
   if (invoice.paymentStatus === "Paid")
     return res.status(409).json({ message: "Invoice is already paid" });
 
-  // Get booking
+  const existingPayment = await Payment.findOne({ invoice: invoice._id });
+  if (existingPayment) {
+    if (existingPayment.status === "Pending")
+      return res.status(409).json({ message: "Payment is pending verification for this invoice" });
+    return res.status(409).json({ message: "Payment has already been collected for this invoice" });
+  }
+
   const booking = await Booking.findById(invoice.booking);
   if (!booking)
     return res.status(404).json({ message: "Booking not found" });
@@ -41,54 +53,90 @@ export const collectPayment = asyncHandler(async (req, res) => {
   if (booking.status === "Cancelled")
     return res.status(400).json({ message: "Cannot collect payment for a cancelled booking" });
 
-  const previousStatus = invoice.paymentStatus;
+  if (method === "Cash") {
+    const previousStatus = invoice.paymentStatus;
 
-  // Atomically claim the invoice so only one collection can succeed
-  const claimed = await Invoice.findOneAndUpdate(
-    { _id: invoiceId, paymentStatus: { $ne: "Paid" } },
-    {
-      $set: {
-        paymentStatus: "Paid",
-        paymentMethod: method,
-        transactionId: transactionId || null,
-        paidAt: new Date(),
-        collectedBy: req.user._id,
+    const claimed = await Invoice.findOneAndUpdate(
+      { _id: invoiceId, paymentStatus: { $ne: "Paid" } },
+      {
+        $set: {
+          paymentStatus: "Paid",
+          paymentMethod: "Cash",
+          transactionId: null,
+          paidAt: new Date(),
+          collectedBy: req.user._id,
+        },
       },
-    },
-    { new: true }
-  );
+      { new: true }
+    );
 
-  if (!claimed)
-    return res.status(409).json({ message: "Invoice is already paid" });
+    if (!claimed)
+      return res.status(409).json({ message: "Invoice is already paid" });
 
+    let payment;
+    try {
+      payment = await Payment.create({
+        invoice: claimed._id,
+        booking: claimed.booking,
+        hotel: claimed.hotel,
+        amount: claimed.totalAmount,
+        method: "Cash",
+        status: "Paid",
+        transactionId: null,
+        collectedBy: req.user._id,
+        paidAt: new Date(),
+      });
+    } catch (error) {
+      await Invoice.updateOne(
+        { _id: claimed._id },
+        {
+          $set: {
+            paymentStatus: previousStatus,
+            paymentMethod: null,
+            transactionId: null,
+            paidAt: null,
+            collectedBy: null,
+          },
+        }
+      );
+
+      if (error.code === 11000) {
+        const duplicateField = error.keyPattern ? Object.keys(error.keyPattern)[0] : null;
+        return res.status(409).json({
+          message:
+            duplicateField === "invoice"
+              ? "Payment has already been collected for this invoice"
+              : "Transaction ID has already been used",
+        });
+      }
+      throw error;
+    }
+
+    const populated = await Payment.findById(payment._id)
+      .populate("invoice", "guestName roomNumber totalAmount")
+      .populate("collectedBy", "name role");
+
+    return res.status(201).json({
+      message: "Payment collected successfully",
+      payment: populated,
+    });
+  }
+
+  // Barcode: create a pending payment awaiting verification
   let payment;
   try {
     payment = await Payment.create({
-      invoice: claimed._id,
-      booking: claimed.booking,
-      hotel: claimed.hotel,
-      amount: claimed.totalAmount,
-      method,
-      status: "Paid",
-      transactionId: transactionId || null,
+      invoice: invoice._id,
+      booking: invoice.booking,
+      hotel: invoice.hotel,
+      amount: invoice.totalAmount,
+      method: "Barcode",
+      status: "Pending",
+      transactionId,
       collectedBy: req.user._id,
-      paidAt: new Date(),
+      paidAt: null,
     });
   } catch (error) {
-    // Never leave an invoice marked Paid when the payment record failed
-    await Invoice.updateOne(
-      { _id: claimed._id },
-      {
-        $set: {
-          paymentStatus: previousStatus,
-          paymentMethod: null,
-          transactionId: null,
-          paidAt: null,
-          collectedBy: null,
-        },
-      }
-    );
-
     if (error.code === 11000) {
       const duplicateField = error.keyPattern ? Object.keys(error.keyPattern)[0] : null;
       return res.status(409).json({
@@ -101,14 +149,105 @@ export const collectPayment = asyncHandler(async (req, res) => {
     throw error;
   }
 
+  await Invoice.updateOne(
+    { _id: invoice._id, paymentStatus: { $ne: "Paid" } },
+    {
+      $set: {
+        paymentMethod: "Barcode",
+        transactionId,
+        collectedBy: req.user._id,
+      },
+    }
+  );
+
   const populated = await Payment.findById(payment._id)
     .populate("invoice", "guestName roomNumber totalAmount")
     .populate("collectedBy", "name role");
 
   res.status(201).json({
-    message: "Payment collected successfully",
+    message: "Barcode payment submitted and pending verification",
     payment: populated,
   });
+});
+
+export const verifyPayment = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id))
+    return res.status(400).json({ message: "Invalid payment ID" });
+
+  const payment = await Payment.findById(id);
+  if (!payment)
+    return res.status(404).json({ message: "Payment not found" });
+
+  if (req.user.role !== "SuperAdmin" &&
+    payment.hotel.toString() !== req.user.hotel.toString())
+    return res.status(403).json({ message: "Access denied" });
+
+  if (payment.status === "Paid")
+    return res.status(409).json({ message: "Payment is already verified" });
+
+  if (payment.method !== "Barcode")
+    return res.status(400).json({ message: "Only Barcode payments require verification" });
+
+  const invoice = await Invoice.findById(payment.invoice);
+  if (!invoice)
+    return res.status(404).json({ message: "Invoice not found" });
+
+  const paidAt = new Date();
+  const claimedInvoice = await Invoice.findOneAndUpdate(
+    { _id: invoice._id, paymentStatus: { $ne: "Paid" } },
+    {
+      $set: {
+        paymentStatus: "Paid",
+        paymentMethod: "Barcode",
+        transactionId: payment.transactionId || null,
+        paidAt,
+        collectedBy: payment.collectedBy,
+      },
+    },
+    { new: true }
+  );
+
+  if (!claimedInvoice) {
+    const existing = await Invoice.findById(invoice._id);
+    if (existing?.paymentStatus === "Paid" && payment.status === "Pending") {
+      await Payment.updateOne({ _id: payment._id, status: "Pending" }, { $set: { status: "Paid", paidAt: existing.paidAt || paidAt } });
+    }
+    return res.status(409).json({ message: "Invoice is already paid" });
+  }
+
+  const verifiedPayment = await Payment.findOneAndUpdate(
+    { _id: payment._id, status: "Pending" },
+    { $set: { status: "Paid", paidAt } },
+    { new: true }
+  );
+
+  if (!verifiedPayment) {
+    await Invoice.updateOne(
+      { _id: claimedInvoice._id },
+      { $set: { paymentStatus: "Pending", paidAt: null } }
+    );
+    return res.status(409).json({ message: "Payment is already verified" });
+  }
+
+  const populated = await Payment.findById(verifiedPayment._id)
+    .populate("invoice", "guestName roomNumber totalAmount")
+    .populate("collectedBy", "name role");
+
+  res.json({ message: "Payment verified successfully", payment: populated });
+});
+
+export const verifyPaymentByInvoice = asyncHandler(async (req, res) => {
+  const { invoiceId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(invoiceId))
+    return res.status(400).json({ message: "Invalid invoice ID" });
+
+  const payment = await Payment.findOne({ invoice: invoiceId });
+  if (!payment)
+    return res.status(404).json({ message: "Payment not found for this invoice" });
+
+  req.params.id = payment._id.toString();
+  return verifyPayment(req, res);
 });
 
 export const getAllPayments = asyncHandler(async (req, res) => {
@@ -169,25 +308,21 @@ export const getPaymentSummary = asyncHandler(async (req, res) => {
   const todayEnd = new Date();
   todayEnd.setHours(23, 59, 59, 999);
 
-  // Total revenue this month
   const monthlyRevenue = await Payment.aggregate([
     { $match: { ...filter, status: "Paid", paidAt: { $gte: monthStart } } },
     { $group: { _id: null, total: { $sum: "$amount" } } },
   ]);
 
-  // Today's collections
   const todayRevenue = await Payment.aggregate([
     { $match: { ...filter, status: "Paid", paidAt: { $gte: todayStart, $lte: todayEnd } } },
     { $group: { _id: null, total: { $sum: "$amount" } } },
   ]);
 
-  // Payment method breakdown
   const methodBreakdown = await Payment.aggregate([
     { $match: { ...filter, status: "Paid", paidAt: { $gte: monthStart } } },
     { $group: { _id: "$method", total: { $sum: "$amount" }, count: { $sum: 1 } } },
   ]);
 
-  // Pending invoices
   const pendingInvoices = await Invoice.countDocuments({
     ...filter,
     paymentStatus: "Pending",
@@ -198,10 +333,16 @@ export const getPaymentSummary = asyncHandler(async (req, res) => {
     { $group: { _id: null, total: { $sum: "$totalAmount" } } },
   ]);
 
-  // Today's payment count
   const todayPaymentCount = await Payment.countDocuments({
     ...filter,
+    status: "Paid",
     paidAt: { $gte: todayStart, $lte: todayEnd },
+  });
+
+  const pendingVerification = await Payment.countDocuments({
+    ...filter,
+    status: "Pending",
+    method: "Barcode",
   });
 
   res.json({
@@ -211,5 +352,6 @@ export const getPaymentSummary = asyncHandler(async (req, res) => {
     methodBreakdown,
     pendingInvoices,
     pendingAmount: pendingAmount[0]?.total || 0,
+    pendingVerification,
   });
 });

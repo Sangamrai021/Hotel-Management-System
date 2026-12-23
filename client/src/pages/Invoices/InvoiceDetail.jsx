@@ -31,14 +31,28 @@ const InvoiceDetail = () => {
     const { data: invoice, isLoading, isError, refetch } = useInvoiceByBooking(bookingId);
 
     const canCollectPayment = ["SuperAdmin", "Manager", "Receptionist"].includes(user?.role);
+    const isPendingVerification = invoice?.paymentStatus === "Pending" && invoice?.paymentMethod === "Barcode" && !!invoice?.transactionId;
+    const QR_BASE = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=";
+    const qrPayload = [
+        "HMS Payment",
+        invoice?.hotel?.name ? `Hotel: ${invoice.hotel.name}` : null,
+        invoice?.invoiceNumber ? `Invoice: ${invoice.invoiceNumber}` : null,
+        invoice?.guestName ? `Guest: ${invoice.guestName}` : null,
+        `Amount: Rs ${Number(invoice?.totalAmount || 0)}`,
+    ].filter(Boolean).join(" | ");
+
+    const invalidatePaymentData = () => {
+        queryClient.invalidateQueries({ queryKey: invoicesKeys.all });
+        queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+    };
 
     const handleGenerate = async () => {
         setGenerating(true);
         setError("");
         try {
             await API.post(`/invoices/booking/${bookingId}`);
-            queryClient.invalidateQueries({ queryKey: invoicesKeys.all });
-            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+            invalidatePaymentData();
             await refetch();
         } catch (err) {
             setError(err.response?.data?.message || "Failed to generate invoice");
@@ -48,8 +62,9 @@ const InvoiceDetail = () => {
     };
 
     const handleCollectPayment = async () => {
-        if (paymentForm.method !== "Cash" && !paymentForm.transactionId) {
-            setPaymentError("Transaction ID is required for digital payments");
+        const transactionId = paymentForm.transactionId.trim();
+        if (paymentForm.method === "Barcode" && !transactionId) {
+            setPaymentError("Transaction ID is required for Barcode payments");
             return;
         }
 
@@ -59,12 +74,10 @@ const InvoiceDetail = () => {
             await API.post("/payments/collect", {
                 invoiceId: invoice._id,
                 method: paymentForm.method,
-                transactionId: paymentForm.transactionId || null,
+                transactionId: paymentForm.method === "Barcode" ? transactionId : null,
             });
             setPaymentModal(false);
-            queryClient.invalidateQueries({ queryKey: invoicesKeys.all });
-            queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
-            queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+            invalidatePaymentData();
         } catch (err) {
             setPaymentError(err.response?.data?.message || "Failed to collect payment");
         } finally {
@@ -72,11 +85,24 @@ const InvoiceDetail = () => {
         }
     };
 
+    const handleVerifyPayment = async () => {
+        setPaymentError("");
+        setPaymentLoading(true);
+        try {
+            await API.patch(`/payments/invoice/${invoice._id}/verify`);
+            setPaymentModal(false);
+            invalidatePaymentData();
+        } catch (err) {
+            setPaymentError(err.response?.data?.message || "Failed to verify payment");
+        } finally {
+            setPaymentLoading(false);
+        }
+    };
+
     const getMethodIcon = (method) => {
         switch (method) {
-            case "Cash": return "C";
-            case "Khalti": return "K";
-            case "eSewa": return "E";
+            case "Cash": return "Rs";
+            case "Barcode": return "QR";
             default: return "•";
         }
     };
@@ -127,10 +153,10 @@ const InvoiceDetail = () => {
                         {/* Payment Status Badge */}
                         <span style={{
                             ...styles.paymentBadge,
-                            backgroundColor: invoice.paymentStatus === "Paid" ? "#d4edda" : "#fff3cd",
-                            color: invoice.paymentStatus === "Paid" ? "#155724" : "#856404",
+                            backgroundColor: invoice.paymentStatus === "Paid" ? "#d4edda" : isPendingVerification ? "#e7f1ff" : "#fff3cd",
+                            color: invoice.paymentStatus === "Paid" ? "#155724" : isPendingVerification ? "#0c5460" : "#856404",
                         }}>
-                            {invoice.paymentStatus === "Paid" ? "Paid" : "Pending"}
+                            {invoice.paymentStatus === "Paid" ? "Paid" : isPendingVerification ? "Pending Verification" : "Pending"}
                         </span>
                         <button
                             onClick={() => window.print()}
@@ -232,13 +258,13 @@ const InvoiceDetail = () => {
                                 <span style={styles.rowLabel}>Payment Status</span>
                                 <span style={{
                                     fontWeight: "bold",
-                                    color: invoice.paymentStatus === "Paid" ? "#2a9d8f" : "#f4a261",
+                                    color: invoice.paymentStatus === "Paid" ? "#2a9d8f" : isPendingVerification ? "#4361ee" : "#f4a261",
                                 }}>
-                                    {invoice.paymentStatus === "Paid" ? "PAID" : "PENDING"}
+                                    {invoice.paymentStatus === "Paid" ? "PAID" : isPendingVerification ? "PENDING VERIFICATION" : "PENDING"}
                                 </span>
                             </div>
 
-                            {invoice.paymentStatus === "Paid" && invoice.paymentMethod && (
+                            {invoice.paymentMethod && (
                                 <div style={styles.row}>
                                     <span style={styles.rowLabel}>Payment Method</span>
                                     <span style={styles.rowValue}>
@@ -279,24 +305,23 @@ const InvoiceDetail = () => {
                         {/* Payment Status Card */}
                         <div style={{
                             ...styles.paymentStatusCard,
-                            backgroundColor: invoice.paymentStatus === "Paid" ? "#d4edda" : "#fff3cd",
-                            border: `1px solid ${invoice.paymentStatus === "Paid" ? "#2a9d8f" : "#e9c46a"}`,
+                            backgroundColor: invoice.paymentStatus === "Paid" ? "#d4edda" : isPendingVerification ? "#e7f1ff" : "#fff3cd",
+                            border: `1px solid ${invoice.paymentStatus === "Paid" ? "#2a9d8f" : isPendingVerification ? "#4361ee" : "#e9c46a"}`,
                         }}>
                             <div style={styles.paymentStatusIcon}>
-                                {invoice.paymentStatus === "Paid" ? "Paid" : "Pending"}
+                                {invoice.paymentStatus === "Paid" ? "Paid" : isPendingVerification ? "Verify" : "Pending"}
                             </div>
                             <div style={styles.paymentStatusText}>
                                 {invoice.paymentStatus === "Paid"
                                     ? "PAYMENT RECEIVED"
-                                    : "PAYMENT PENDING"}
+                                    : isPendingVerification ? "PENDING VERIFICATION" : "PAYMENT PENDING"}
                             </div>
                             <div style={styles.paymentStatusAmount}>
                                 Rs. {invoice.totalAmount?.toLocaleString()}
                             </div>
                         </div>
 
-                        {/* Collect Payment Button */}
-                        {invoice.paymentStatus === "Pending" && canCollectPayment && (
+                        {invoice.paymentStatus === "Pending" && !isPendingVerification && canCollectPayment && (
                             <button
                                 onClick={() => {
                                     setPaymentModal(true);
@@ -306,6 +331,16 @@ const InvoiceDetail = () => {
                                 style={styles.collectBtn}
                             >
                                 Collect Payment
+                            </button>
+                        )}
+
+                        {isPendingVerification && canCollectPayment && (
+                            <button
+                                onClick={handleVerifyPayment}
+                                style={styles.collectBtn}
+                                disabled={paymentLoading}
+                            >
+                                {paymentLoading ? "Verifying..." : "Verify Barcode Payment"}
                             </button>
                         )}
 
@@ -392,10 +427,9 @@ const InvoiceDetail = () => {
                             </div>
                         </div>
 
-                        {/* Method Selection */}
                         <div style={styles.methodLabel}>Payment Method</div>
                         <div style={styles.methodCards}>
-                            {["Cash", "Khalti", "eSewa"].map((method) => (
+                            {["Cash", "Barcode"].map((method) => (
                                 <div
                                     key={method}
                                     onClick={() => { setPaymentForm({ method, transactionId: "" }); setPaymentError(""); }}
@@ -415,20 +449,28 @@ const InvoiceDetail = () => {
                             ))}
                         </div>
 
-                        {/* Transaction ID */}
-                        {paymentForm.method !== "Cash" && (
-                            <div style={styles.transField}>
-                                <label style={styles.transLabel}>Transaction ID *</label>
-                                <input
-                                    value={paymentForm.transactionId}
-                                    onChange={(e) => {
-                                        setPaymentForm({ ...paymentForm, transactionId: e.target.value });
-                                        setPaymentError("");
-                                    }}
-                                    style={styles.transInput}
-                                    placeholder={`Enter ${paymentForm.method} transaction ID`}
-                                />
-                            </div>
+                        {paymentForm.method === "Barcode" && (
+                            <>
+                                <div style={{ textAlign: "center", marginBottom: "16px", padding: "12px", border: "1px solid #eee", borderRadius: "8px" }}>
+                                    <img src={`${QR_BASE}${encodeURIComponent(qrPayload)}`} alt="Payment QR Code" style={{ width: "180px", height: "180px", border: "1px solid #eee", borderRadius: "8px", padding: "8px", backgroundColor: "#fff" }} />
+                                    <div style={{ marginTop: "8px", fontSize: "12px", color: "#666" }}>Scan, pay, then enter the transaction ID.</div>
+                                </div>
+                                <div style={styles.transField}>
+                                    <label style={styles.transLabel}>Transaction ID *</label>
+                                    <input
+                                        value={paymentForm.transactionId}
+                                        onChange={(e) => {
+                                            setPaymentForm({ ...paymentForm, transactionId: e.target.value });
+                                            setPaymentError("");
+                                        }}
+                                        style={styles.transInput}
+                                        placeholder="Enter transaction/reference ID"
+                                    />
+                                </div>
+                                <div style={{ backgroundColor: "#e7f1ff", color: "#0c5460", padding: "10px", borderRadius: "6px", fontSize: "13px", marginBottom: "16px" }}>
+                                    Barcode payments are saved as Pending until verified.
+                                </div>
+                            </>
                         )}
 
                         {paymentForm.method === "Cash" && (
@@ -451,7 +493,7 @@ const InvoiceDetail = () => {
                                 className="btn btn-success btn-md"
                                 disabled={paymentLoading}
                             >
-                                {paymentLoading ? "Processing..." : "Confirm Payment"}
+                                {paymentLoading ? "Processing..." : paymentForm.method === "Barcode" ? "Submit for Verification" : "Confirm Payment"}
                             </button>
                         </div>
                     </div>

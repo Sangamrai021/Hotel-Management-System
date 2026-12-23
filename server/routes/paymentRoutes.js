@@ -1,6 +1,8 @@
 import express from "express";
 import {
   collectPayment,
+  verifyPayment,
+  verifyPaymentByInvoice,
   getAllPayments,
   getPaymentById,
   getPaymentSummary,
@@ -11,8 +13,10 @@ const router = express.Router();
 
 router.use(protect);
 
-// Only SuperAdmin, Manager, Receptionist can collect payment
+// Only SuperAdmin, Manager, Receptionist can collect/verify payment
 router.post("/collect", allowRoles("SuperAdmin", "Manager", "Receptionist"), collectPayment);
+router.patch("/invoice/:invoiceId/verify", allowRoles("SuperAdmin", "Manager", "Receptionist"), verifyPaymentByInvoice);
+router.patch("/:id/verify", allowRoles("SuperAdmin", "Manager", "Receptionist"), verifyPayment);
 
 // All roles can view payments
 router.get("/", getAllPayments);

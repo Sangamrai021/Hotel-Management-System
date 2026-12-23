@@ -32,7 +32,7 @@ const invoiceSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ["Cash", "Khalti", "eSewa", null],
+      enum: ["Cash", "Barcode", null],
       default: null,
     },
     transactionId: {
