@@ -9,9 +9,22 @@ import API from "../../api/axios";
 
 const printStyles = `
   @media print {
-    body * { visibility: hidden; }
-    #invoice, #invoice * { visibility: visible; }
-    #invoice { position: fixed; top: 0; left: 0; width: 100%; }
+    @page { size: A4; margin: 10mm; }
+    html, body { margin: 0; padding: 0; background: white !important; }
+    body * { visibility: hidden !important; }
+    #invoice, #invoice * { visibility: visible !important; }
+    #invoice {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    #invoice [style*="margin-bottom: 20px"] { margin-bottom: 10px !important; }
     .no-print { display: none !important; }
   }
 `;
@@ -512,15 +525,15 @@ const styles = {
     printBtn: { backgroundColor: "#1a1a2e", color: "white", border: "none", padding: "10px 20px", borderRadius: "6px", cursor: "pointer", fontSize: "14px" },
     layout: { display: "flex", gap: "24px", alignItems: "flex-start" },
     invoiceWrapper: { flex: "0 0 480px" },
-    invoice: { backgroundColor: "white", padding: "40px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)" },
+    invoice: { backgroundColor: "white", padding: "24px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)", maxWidth: "760px" },
     invoiceHeader: { textAlign: "center", marginBottom: "20px" },
     hotelName: { fontSize: "20px", color: "#1a1a2e", marginBottom: "6px" },
     hotelDetail: { fontSize: "13px", color: "#666", marginBottom: "2px" },
     invoiceMeta: { display: "flex", justifyContent: "space-between", marginBottom: "8px" },
     invoiceLabel: { fontSize: "11px", color: "#999", letterSpacing: "2px", marginBottom: "4px" },
     invoiceNumber: { fontSize: "15px", fontWeight: "bold", color: "#1a1a2e" },
-    divider: { borderTop: "1px dashed #ccc", margin: "16px 0" },
-    row: { display: "flex", justifyContent: "space-between", marginBottom: "10px" },
+    divider: { borderTop: "1px dashed #ccc", margin: "10px 0" },
+    row: { display: "flex", justifyContent: "space-between", marginBottom: "6px" },
     rowLabel: { color: "#666", fontSize: "14px" },
     rowValue: { color: "#1a1a2e", fontWeight: "500", fontSize: "14px" },
     totalRow: { marginTop: "8px" },
