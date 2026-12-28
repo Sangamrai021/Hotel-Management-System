@@ -117,7 +117,7 @@ HMS/
 │   ├── scripts/
 │   │   └── migrateInvoiceNumbers.js
 │   ├── seed/
-│   │   ├── seedUsers.js         # seeds 2 hotels + 4 role accounts
+│   │   ├── seedUsers.js         # seeds 2 hotels + 7 accounts (3 staff per hotel + SuperAdmin)
 │   │   └── seedData.js          # legacy sample-data seeder (see seeding caveat below)
 │   ├── utils/
 │   │   ├── invoiceNumber.js
@@ -187,7 +187,7 @@ CORS details (`server/server.js`): trailing slashes are normalized (e.g. `https:
 ### 2. Seed the Database (optional)
 Run from `server/`:
 ```bash
-# Wipes users & hotels, then creates 2 hotels (Hotel Himalaya, Hotel Summit) and 4 demo users
+# Wipes users & hotels, then creates 2 hotels (Hotel Himalaya, Hotel Summit) and 7 demo users (3 staff per hotel + SuperAdmin)
 npm run seed
 ```
 - `npm run seed` refuses to run when `NODE_ENV=production` **or** when any rooms, guests, bookings, invoices, or payments already exist (use a clean non-production DB).
@@ -284,7 +284,7 @@ cd client && npm run dev
 
 ## Demo Login Credentials
 
-Seeded by `npm run seed` (`server/seed/seedUsers.js`):
+Seeded by `npm run seed` (`server/seed/seedUsers.js` — 2 hotels, 7 users):
 
 | Role | Email | Password | Hotel |
 |---|---|---|---|
@@ -292,6 +292,9 @@ Seeded by `npm run seed` (`server/seed/seedUsers.js`):
 | `Manager` | `manager@hotel.com` | `manager123` | Hotel Himalaya |
 | `Receptionist` | `reception@hotel.com` | `reception123` | Hotel Himalaya |
 | `Accountant` | `accounts@hotel.com` | `accounts123` | Hotel Himalaya |
+| `Manager` | `summitmanager@hotel.com` | `summitmanager123` | Hotel Summit |
+| `Receptionist` | `summitreception@hotel.com` | `summitreception123` | Hotel Summit |
+| `Accountant` | `summitaccounts@hotel.com` | `summitaccounts123` | Hotel Summit |
 
 > Development credentials only — change or remove seeded accounts in production. (`npm run seed-data`, if ever used, creates a different set of accounts — see the seeding caveat above.)
 

@@ -97,16 +97,45 @@ try {
       hotel: himalaya,
       isActive: true,
     },
+    {
+      name: "Anita Gurung",
+      email: "summitmanager@hotel.com",
+      password: await bcrypt.hash("summitmanager123", BCRYPT_ROUNDS),
+      role: "Manager",
+      hotel: summit,
+      isActive: true,
+    },
+    {
+      name: "Prakash Rai",
+      email: "summitreception@hotel.com",
+      password: await bcrypt.hash("summitreception123", BCRYPT_ROUNDS),
+      role: "Receptionist",
+      hotel: summit,
+      isActive: true,
+    },
+    {
+      name: "Maya Lama",
+      email: "summitaccounts@hotel.com",
+      password: await bcrypt.hash("summitaccounts123", BCRYPT_ROUNDS),
+      role: "Accountant",
+      hotel: summit,
+      isActive: true,
+    },
   ];
 
   await User.insertMany(users);
-  console.log("4 Users created");
+  console.log("7 Users created");
   console.log("");
   console.log("Login Credentials:");
-  console.log("SuperAdmin   → superadmin@hotel.com / admin123");
-  console.log("Manager      → manager@hotel.com / manager123");
-  console.log("Receptionist → reception@hotel.com / reception123");
-  console.log("Accountant   → accounts@hotel.com / accounts123");
+  console.log("SuperAdmin            → superadmin@hotel.com / admin123");
+  console.log("Hotel Himalaya:");
+  console.log("  Manager             → manager@hotel.com / manager123");
+  console.log("  Receptionist        → reception@hotel.com / reception123");
+  console.log("  Accountant          → accounts@hotel.com / accounts123");
+  console.log("Hotel Summit:");
+  console.log("  Manager             → summitmanager@hotel.com / summitmanager123");
+  console.log("  Receptionist        → summitreception@hotel.com / summitreception123");
+  console.log("  Accountant          → summitaccounts@hotel.com / summitaccounts123");
 } catch (error) {
   console.error("Seed users failed:", error.message);
   process.exitCode = 1;
