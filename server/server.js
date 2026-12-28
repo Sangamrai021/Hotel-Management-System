@@ -28,12 +28,44 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
-const allowedOrigins = (process.env.CLIENT_URL || "")
+const normalizeOrigin = (origin) => origin.trim().replace(/\/+$/, "");
+
+// CORS_ORIGINS is preferred; CLIENT_URL is supported for backward compatibility.
+const configuredOrigins = (process.env.CORS_ORIGINS || process.env.CLIENT_URL || "")
   .split(",")
   .map((origin) => origin.trim())
-  .filter(Boolean);
+  .filter(Boolean)
+  .map(normalizeOrigin);
 
-app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true }));
+const defaultDevOrigins = ["http://localhost:5173", "http://localhost:3000"];
+const allowedOrigins = new Set([...defaultDevOrigins, ...configuredOrigins]);
+
+// Allow Vercel preview/prod deployments (*.vercel.app) over https.
+// Safe with this app's auth model (Bearer token in Authorization header, not cookies).
+const isVercelPreviewOrigin = (origin) =>
+  /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i.test(normalizeOrigin(origin));
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow non-browser requests (no Origin header): curl, health checks, server-to-server.
+    if (!origin) return callback(null, true);
+
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (allowedOrigins.has(normalizedOrigin) || isVercelPreviewOrigin(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    // Omit CORS headers for disallowed origins (browser blocks the request).
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions)); // explicit preflight handling (Express 4)
 
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(mongoSanitize());
@@ -59,6 +91,10 @@ app.use("/api/dashboard", dashboardRoutes);
 
 app.get("/", (req, res) => {
   res.json({ message: "Hotel Management API is running" });
+});
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
 });
 
 app.use(errorHandler);
