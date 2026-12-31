@@ -33,6 +33,10 @@ Every Room, Guest, Booking, Invoice, and Payment belongs to a hotel. Non-SuperAd
 | `Receptionist` | Own hotel | Rooms (view), Guests, Bookings, Invoices (view/generate), Payments (view/collect/verify), Dashboard, Profile |
 | `Accountant` | Own hotel | Invoices (view only), Payments (view only), Dashboard, Profile |
 
+> 📐 [Use Case Diagram](docs/use-case-diagram.md) — actors and their use cases within the system.
+> 📄 [System Requirements](docs/requirements.md) — functional and non-functional requirements (FR1–FR13, NFR1–NFR12) and revision notes.
+> 🗄️ [Database Design](docs/database-design.md) — MongoDB collection structures (Field, Data Type, Description) for all 8 collections.
+
 ---
 
 ## Features
@@ -106,6 +110,10 @@ HMS/
 ├── .gitignore
 ├── AGENTS.md
 ├── README.md
+├── docs/
+│   ├── database-design.md     # MongoDB collection structures
+│   ├── requirements.md        # functional & non-functional requirements
+│   └── use-case-diagram.md
 ├── server/
 │   ├── config/
 │   │   ├── constants.js
